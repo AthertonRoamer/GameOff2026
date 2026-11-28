@@ -39,8 +39,8 @@
 [ext_resource type="Script" uid="uid://rirostwtxlhe" path="res://game/match_director/designated_exit_chooser.gd" id="37_exit_chooser"]
 [ext_resource type="PackedScene" path="res://game/phases/spawn_select/spawn_select_phase.tscn" id="38_spawn_select"]
 [ext_resource type="Script" uid="uid://bcubhd84l6ic4" path="res://game/pickups/ammo_placer.gd" id="39_ammo_placer"]
-[ext_resource type="Script" path="res://game/pickups/item_spawner.gd" id="39_item_spawner"]
-[ext_resource type="Script" path="res://game/gadgets/gadget_system.gd" id="39_gadgets"]
+[ext_resource type="Script" uid="uid://b3m7nvvrvsibc" path="res://game/gadgets/gadget_system.gd" id="39_gadgets"]
+[ext_resource type="Script" uid="uid://cw1jv05hcs6h" path="res://game/pickups/item_spawner.gd" id="39_item_spawner"]
 [ext_resource type="Resource" path="res://game/items/ammo/ammo_box.tres" id="40_ammo_box"]
 [ext_resource type="Resource" path="res://game/roles/guard.tres" id="41_guard"]
 [ext_resource type="Resource" path="res://game/roles/shade.tres" id="42_shade"]
@@ -78,7 +78,7 @@ script = ExtResource("3_unloader")
 
 [node name="GameClock" type="Node" parent="." unique_id=1714341309]
 script = ExtResource("17_clock")
-end_hour = 6
+end_hour = 12
 end_period = 0
 
 [node name="MatchDirector" type="Node" parent="." unique_id=621785788]
@@ -101,11 +101,11 @@ script = ExtResource("39_ammo_placer")
 ammo = ExtResource("40_ammo_box")
 pickups = NodePath("../PickupControl")
 
-[node name="ItemSpawner" type="Node" parent="." node_paths=PackedStringArray("pickups")]
+[node name="ItemSpawner" type="Node" parent="." unique_id=540618460 node_paths=PackedStringArray("pickups")]
 script = ExtResource("39_item_spawner")
 pickups = NodePath("../PickupControl")
 
-[node name="Gadgets" type="Node2D" parent="."]
+[node name="Gadgets" type="Node2D" parent="." unique_id=1729289488]
 script = ExtResource("39_gadgets")
 
 [node name="TargetArtifactChooser" type="Node" parent="." unique_id=1600048755 node_paths=PackedStringArray("placer")]

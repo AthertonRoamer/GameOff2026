@@ -90,7 +90,7 @@ func _choose_map(option : MapOption) -> void:
 		chosen.name = &"FacilityMap"
 		level_node.add_child(chosen)
 		level_node.move_child(chosen, current.get_index())
-		for node_name : String in ["FacilityControl", "UtilityConsoles", "Sound", "PowerGrid", "RoomLights"]:
+		for node_name : String in ["FacilityControl", "UtilityConsoles", "Sound", "PowerGrid", "RoomLights", "Turrets"]: #(every node of the level that points at the map)
 			level_node.get_node(node_name).facility = chosen
 		current.free()
 	level_node.spawn_room = option.spawn_room
@@ -222,6 +222,8 @@ func _begin_play(tick : int) -> void:
 		return
 	game_clock.start(tick)
 	if spawner.lobby != null and spawner.lobby.is_master:
+		match_director.is_intruder = is_intruder
+		match_director.could_be_revived = _could_be_revived
 		match_director.begin(assignment["teams"], _build_roster(), _is_in_play)
 		match_director.check_elimination() #in case every attacker left during the phases
 	play_started.emit()
@@ -450,6 +452,7 @@ func _on_player_spawned(player : Node, member : LobbyMember, index : int) -> voi
 	if spawner.lobby.is_master:
 		player.damaged.connect(level.blood.on_player_damaged.bind(player)) #a splash where a bullet came through, decided by the lobby
 		player.died.connect(match_director.check_elimination)
+		player.died.connect(_recheck_after_revive_window) #a fallen intruder who could still be revived: look again once nobody can
 		player.died.connect(pickups.drop_all.bind(player)) #everything they carried falls where they lie, for anyone to take
 	if debug_respawn_dead_players or settings.is_deathmatch():
 		player.died.connect(_on_player_died.bind(player))
@@ -635,3 +638,22 @@ func _on_network_unloader_cease_rpcs_request_received() -> void:
 	player_hud.show_chat_early(false)
 	spawner.quiesce()
 	($NetworkUnloader as NetworkUnloader).register_as_ceased()
+
+
+## Lobby only. A fallen player an attacking medic (a secretly attacking guard who can revive) could still bring back: while one is in play, the
+## intruders are not out for good (MatchDirector.are_intruders_down).
+func _could_be_revived(member_id : int) -> bool:
+	var player : Variant = spawner.players.get(member_id)
+	if not is_instance_valid(player) or not abilities.revive_window_open(player):
+		return false
+	for id : int in spawner.players:
+		var medic : Variant = spawner.players[id]
+		if id != member_id and is_instance_valid(medic) and medic.is_alive() and medic.role != null and medic.role.can_revive \
+				and assignment["teams"].get(id, Team.UNKNOWN) == Team.ATTACKERS:
+			return true
+	return false
+
+
+## Lobby only. Once the revive window of a fallen player has passed, the match may be over (nobody can bring them back now).
+func _recheck_after_revive_window() -> void:
+	get_tree().create_timer(abilities.revive_window_seconds + 0.25).timeout.connect(match_director.check_elimination)
