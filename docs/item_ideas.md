@@ -41,7 +41,7 @@ Questions for the reviewer are at the end.
 - So guards can fight it by switching lights on (which costs power).
 
 ### Radar
-- Every 8 to 10 seconds it sends a pulse that briefly shows nearby players as blips, all round you (360 degrees), not only in your view cone.
+- Every 3 seconds it sends a pulse that briefly shows nearby players as blips, all round you (360 degrees), not only in your view cone.
 - Only players who are moving show up, so sneaking slowly beats it.
 - Not a constant view: that would be too strong.
 
@@ -88,7 +88,7 @@ Questions for the reviewer are at the end.
 2. Should the tripwire tell you *who* crossed it, or only that someone did?
 3. Should the coms hacker let you hear only the attackers' channel, or every channel you can't already hear?
 4. Is night vision too strong if guards don't keep lights on? Should it run on a battery that runs out?
-5. Radar: pulse every 8 to 10 seconds, moving players only. Too strong, too weak?
+5. Radar: pulse every 3 seconds, moving players only. Too strong, too weak?
 6. Which of the "other ideas" should come next?
 7. Anything missing?
 
@@ -102,6 +102,6 @@ Questions for the reviewer are at the end.
 | Tripwire | chosen, click (or G) to put down | a wire across the way you face, wall to wall, up to 4 m. Anyone else crossing it: you get a ping on your maps and a chat line naming the room, not who. Quiet for 3 s after. E takes it back. A found one is not armed until someone puts it down |
 | Coms hacker | chosen, click (or G) to put down | hears chat sent within 12 m of it on channels you're not on, and shows you who sent it. Blinks red. One shot breaks it; anyone can take it with E. A found one listens for nobody until put down |
 | Night vision | carried in any slot, N switches it | everyone in your view cone is seen in the dark. A lit room or another player's beam on you blinds it (white screen) until 1.2 s after the light is gone. Only you see it is on |
-| Radar | carried in any slot | every 9 s a pulse shows players within 700 px who are walking or running (not still, not sneaking), through walls, for 2.5 s |
+| Radar | carried in any slot | every 3 s a pulse shows players within 700 px who are walking or running (not still, not sneaking), through walls, for 2 s |
 
 All of them are on both maps' item lists. Every number above is a setting on the item's `.tres` (or on the `Gadgets` node in `game.tscn`).

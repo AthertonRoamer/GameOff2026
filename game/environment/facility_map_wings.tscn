@@ -156,6 +156,7 @@ script = ExtResource("3_room")
 display_name = "Armory"
 kind = 2
 region = &"north"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/north_armory" unique_id=2058416908]
 custom_minimum_size = Vector2(11, 11)
@@ -173,6 +174,7 @@ script = ExtResource("3_room")
 display_name = "Evidence Room"
 kind = 2
 region = &"north"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/north_evidence" unique_id=137697306]
 custom_minimum_size = Vector2(11, 11)
@@ -189,6 +191,7 @@ script = ExtResource("rect_script")
 script = ExtResource("3_room")
 display_name = "Interview Rooms"
 region = &"north"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/north_interview" unique_id=864332067]
 custom_minimum_size = Vector2(11, 11)
@@ -207,6 +210,7 @@ display_name = "North Door Control"
 kind = 1
 function = 2
 region = &"north"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/doors_north" unique_id=1891097843]
 custom_minimum_size = Vector2(11, 11)
@@ -225,6 +229,7 @@ display_name = "Camera Room"
 kind = 1
 function = 1
 region = &"north"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/north_cameras" unique_id=215527619]
 custom_minimum_size = Vector2(11, 11)
@@ -243,6 +248,7 @@ display_name = "Turret Control"
 kind = 1
 function = 5
 region = &"north"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/north_turrets" unique_id=2016915240]
 custom_minimum_size = Vector2(11, 11)
@@ -259,6 +265,7 @@ script = ExtResource("rect_script")
 script = ExtResource("3_room")
 display_name = "Locker Room"
 region = &"north"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/north_lockers" unique_id=1044162688]
 custom_minimum_size = Vector2(11, 11)
@@ -275,6 +282,7 @@ script = ExtResource("rect_script")
 script = ExtResource("3_room")
 display_name = "Guard Post"
 region = &"north"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/spawn_north" unique_id=199452134]
 custom_minimum_size = Vector2(11, 11)
@@ -292,6 +300,7 @@ script = ExtResource("3_room")
 display_name = "Parking Garage"
 kind = 4
 region = &"north"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/entrance_garage" unique_id=1265320613]
 custom_minimum_size = Vector2(11, 11)
@@ -309,6 +318,7 @@ script = ExtResource("3_room")
 display_name = "North Gatehouse"
 kind = 4
 region = &"north"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/entrance_north" unique_id=1397578817]
 custom_minimum_size = Vector2(11, 11)
@@ -325,6 +335,7 @@ script = ExtResource("rect_script")
 script = ExtResource("3_room")
 display_name = "Registry"
 region = &"north"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/north_registry" unique_id=1079960458]
 custom_minimum_size = Vector2(11, 11)
@@ -341,6 +352,7 @@ script = ExtResource("rect_script")
 script = ExtResource("3_room")
 display_name = "Briefing Room"
 region = &"north"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/north_briefing" unique_id=1239387127]
 custom_minimum_size = Vector2(11, 11)
@@ -357,6 +369,7 @@ script = ExtResource("rect_script")
 script = ExtResource("3_room")
 display_name = "Records Annex"
 region = &"north"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/north_annex" unique_id=1875232074]
 custom_minimum_size = Vector2(11, 11)
@@ -431,6 +444,7 @@ display_name = "East Door Control"
 kind = 1
 function = 2
 region = &"east"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/doors_east" unique_id=1601955347]
 custom_minimum_size = Vector2(11, 11)
@@ -449,6 +463,7 @@ display_name = "Generator Hall"
 kind = 1
 function = 4
 region = &"east"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/east_generator" unique_id=1674780929]
 custom_minimum_size = Vector2(11, 11)
@@ -467,6 +482,7 @@ display_name = "Breaker Room"
 kind = 1
 function = 6
 region = &"east"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/east_breakers" unique_id=1271895679]
 custom_minimum_size = Vector2(11, 11)
@@ -483,6 +499,7 @@ script = ExtResource("rect_script")
 script = ExtResource("3_room")
 display_name = "Crew Room"
 region = &"east"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/spawn_east" unique_id=916030707]
 custom_minimum_size = Vector2(11, 11)
@@ -499,6 +516,7 @@ script = ExtResource("rect_script")
 script = ExtResource("3_room")
 display_name = "Maintenance Bay"
 region = &"east"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/east_workshop" unique_id=598008060]
 custom_minimum_size = Vector2(11, 11)
@@ -515,6 +533,7 @@ script = ExtResource("rect_script")
 script = ExtResource("3_room")
 display_name = "Parts Store"
 region = &"east"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/east_stores" unique_id=1431252831]
 custom_minimum_size = Vector2(11, 11)
@@ -532,6 +551,7 @@ script = ExtResource("3_room")
 display_name = "Pump House"
 kind = 1
 region = &"east"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/east_pump_house" unique_id=1904298744]
 custom_minimum_size = Vector2(11, 11)
@@ -548,6 +568,7 @@ script = ExtResource("rect_script")
 script = ExtResource("3_room")
 display_name = "Plant Office"
 region = &"east"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/east_plant_office" unique_id=1450336349]
 custom_minimum_size = Vector2(11, 11)
@@ -565,6 +586,7 @@ script = ExtResource("3_room")
 display_name = "East Loading Dock"
 kind = 4
 region = &"east"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/extract_east" unique_id=821364574]
 custom_minimum_size = Vector2(11, 11)
@@ -582,6 +604,7 @@ script = ExtResource("3_room")
 display_name = "Cold Store"
 kind = 1
 region = &"east"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/east_cold_store" unique_id=1634751057]
 custom_minimum_size = Vector2(11, 11)
@@ -654,6 +677,7 @@ script = ExtResource("rect_script")
 script = ExtResource("3_room")
 display_name = "Barracks"
 region = &"south"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/spawn_south" unique_id=1838415183]
 custom_minimum_size = Vector2(11, 11)
@@ -672,6 +696,7 @@ display_name = "South Door Control"
 kind = 1
 function = 2
 region = &"south"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/doors_south" unique_id=735866122]
 custom_minimum_size = Vector2(11, 11)
@@ -688,6 +713,7 @@ script = ExtResource("rect_script")
 script = ExtResource("3_room")
 display_name = "Dormitory"
 region = &"south"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/south_dormitory" unique_id=691952500]
 custom_minimum_size = Vector2(11, 11)
@@ -704,6 +730,7 @@ script = ExtResource("rect_script")
 script = ExtResource("3_room")
 display_name = "Break Room"
 region = &"south"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/south_break_room" unique_id=678437700]
 custom_minimum_size = Vector2(11, 11)
@@ -720,6 +747,7 @@ script = ExtResource("rect_script")
 script = ExtResource("3_room")
 display_name = "Cafeteria"
 region = &"south"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/south_cafeteria" unique_id=1017215727]
 custom_minimum_size = Vector2(11, 11)
@@ -737,6 +765,7 @@ script = ExtResource("3_room")
 display_name = "Infirmary"
 kind = 1
 region = &"south"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/south_infirmary" unique_id=444114799]
 custom_minimum_size = Vector2(11, 11)
@@ -754,6 +783,7 @@ script = ExtResource("3_room")
 display_name = "Service Exit"
 kind = 4
 region = &"south"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/entrance_service" unique_id=482802622]
 custom_minimum_size = Vector2(11, 11)
@@ -771,6 +801,7 @@ script = ExtResource("3_room")
 display_name = "Cargo Garage"
 kind = 4
 region = &"south"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/entrance_south" unique_id=1427083161]
 custom_minimum_size = Vector2(11, 11)
@@ -788,6 +819,7 @@ script = ExtResource("3_room")
 display_name = "Fuel Depot"
 kind = 1
 region = &"south"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/south_fuel_depot" unique_id=1950736673]
 custom_minimum_size = Vector2(11, 11)
@@ -804,6 +836,7 @@ script = ExtResource("rect_script")
 script = ExtResource("3_room")
 display_name = "Vehicle Bay"
 region = &"south"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/south_garage" unique_id=73407238]
 custom_minimum_size = Vector2(11, 11)
@@ -820,6 +853,7 @@ script = ExtResource("rect_script")
 script = ExtResource("3_room")
 display_name = "Stores"
 region = &"south"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/south_stores" unique_id=1854889561]
 custom_minimum_size = Vector2(11, 11)
@@ -893,6 +927,7 @@ script = ExtResource("3_room")
 display_name = "Vault"
 kind = 2
 region = &"west"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/west_vault" unique_id=1438519194]
 custom_minimum_size = Vector2(11, 11)
@@ -911,6 +946,7 @@ display_name = "West Door Control"
 kind = 1
 function = 2
 region = &"west"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/doors_west" unique_id=512150179]
 custom_minimum_size = Vector2(11, 11)
@@ -928,6 +964,7 @@ script = ExtResource("3_room")
 display_name = "Records"
 kind = 2
 region = &"west"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/west_records" unique_id=1463021001]
 custom_minimum_size = Vector2(11, 11)
@@ -945,6 +982,7 @@ script = ExtResource("3_room")
 display_name = "Server Room"
 kind = 1
 region = &"west"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/west_server" unique_id=1318559531]
 custom_minimum_size = Vector2(11, 11)
@@ -963,6 +1001,7 @@ display_name = "Light Control"
 kind = 1
 function = 3
 region = &"west"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/west_lights" unique_id=1929269728]
 custom_minimum_size = Vector2(11, 11)
@@ -979,6 +1018,7 @@ script = ExtResource("rect_script")
 script = ExtResource("3_room")
 display_name = "Lab B"
 region = &"west"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/west_lab_b" unique_id=934275690]
 custom_minimum_size = Vector2(11, 11)
@@ -995,6 +1035,7 @@ script = ExtResource("rect_script")
 script = ExtResource("3_room")
 display_name = "Staff Lounge"
 region = &"west"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/spawn_west" unique_id=1824350054]
 custom_minimum_size = Vector2(11, 11)
@@ -1011,6 +1052,7 @@ script = ExtResource("rect_script")
 script = ExtResource("3_room")
 display_name = "Research Lobby"
 region = &"west"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/west_lobby" unique_id=1179283857]
 custom_minimum_size = Vector2(11, 11)
@@ -1028,6 +1070,7 @@ script = ExtResource("3_room")
 display_name = "Service Tunnel"
 kind = 4
 region = &"west"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/entrance_west" unique_id=1697574877]
 custom_minimum_size = Vector2(11, 11)
@@ -1044,6 +1087,7 @@ script = ExtResource("rect_script")
 script = ExtResource("3_room")
 display_name = "Lab A"
 region = &"west"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/west_lab_a" unique_id=1039381052]
 custom_minimum_size = Vector2(11, 11)
@@ -1060,6 +1104,7 @@ script = ExtResource("rect_script")
 script = ExtResource("3_room")
 display_name = "Boat House"
 region = &"west"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/west_boat_house" unique_id=1616753675]
 custom_minimum_size = Vector2(11, 11)
@@ -1109,6 +1154,7 @@ script = ExtResource("rect_script")
 script = ExtResource("3_room")
 display_name = "Truck Bay"
 region = &"south"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/ss_truck_bay" unique_id=1837151970]
 custom_minimum_size = Vector2(11, 11)
@@ -1125,6 +1171,7 @@ script = ExtResource("rect_script")
 script = ExtResource("3_room")
 display_name = "Wash Bay"
 region = &"south"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/ss_wash_bay" unique_id=1685062754]
 custom_minimum_size = Vector2(11, 11)
@@ -1141,6 +1188,7 @@ script = ExtResource("rect_script")
 script = ExtResource("3_room")
 display_name = "Tyre Store"
 region = &"south"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/ss_tyre_store" unique_id=846759107]
 custom_minimum_size = Vector2(11, 11)
@@ -1174,6 +1222,7 @@ script = ExtResource("rect_script")
 script = ExtResource("3_room")
 display_name = "Admin Offices"
 region = &"north"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/na_offices" unique_id=839875664]
 custom_minimum_size = Vector2(11, 11)
@@ -1191,6 +1240,7 @@ script = ExtResource("3_room")
 display_name = "Comms Room"
 kind = 1
 region = &"north"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/na_comms" unique_id=1800532401]
 custom_minimum_size = Vector2(11, 11)
@@ -1208,6 +1258,7 @@ script = ExtResource("3_room")
 display_name = "Annex Records"
 kind = 2
 region = &"north"
+spawns_items = true
 
 [node name="Rect1" type="Control" parent="Rooms/na_records" unique_id=44038798]
 custom_minimum_size = Vector2(11, 11)

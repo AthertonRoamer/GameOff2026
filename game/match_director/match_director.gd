@@ -2,7 +2,9 @@ class_name MatchDirector
 extends Node
 
 ##Decides who wins and when the match is over. The lobby decides: its players' health is the real one, and only it knows every team.
-##Defenders win when the clock runs out or when every attacker is eliminated. Attackers win when the correct artifact has left the facility.
+##Defenders win when the clock runs out, when every attacker is eliminated, or when every intruder is down for good: a secretly attacking guard can't
+##carry the artifact out alone, so the match ends with the intruders unless one of those guards is a medic who can still bring one back.
+##Attackers win when the correct artifact has left the facility.
 ##Killing every defender wins nothing: the attackers still have to get the artifact out.
 ##The first result reached is final. Every peer is then told the result and shows it, and after results_seconds the lobby returns everyone to it.
 
@@ -20,6 +22,8 @@ var _running : bool = false #lobby only, from begin() on
 var _teams : Dictionary = {} #member id -> Team, every member
 var _roster : Array = []
 var _is_in_play : Callable #(member id) -> bool
+var is_intruder : Callable = Callable() #(member id) -> bool. Set by the game. Unset: nobody is, and only the attackers' elimination ends the match
+var could_be_revived : Callable = Callable() #(member id) -> bool: this fallen player can still be brought back by an attacking medic. Unset: nobody can
 
 
 static func winner_of(reason : int) -> int:
@@ -29,7 +33,7 @@ static func winner_of(reason : int) -> int:
 static func describe(reason : int) -> String:
 	match reason:
 		Reason.TIME_UP: return "The shift ended and the attackers never got away."
-		Reason.ATTACKERS_ELIMINATED: return "Every attacker was eliminated."
+		Reason.ATTACKERS_ELIMINATED: return "The intruders were eliminated."
 		Reason.ARTIFACT_STOLEN: return "The artifact was carried out of the facility."
 	return ""
 
@@ -37,6 +41,16 @@ static func describe(reason : int) -> String:
 static func are_all_attackers_out(teams : Dictionary, is_in_play : Callable) -> bool:
 	var attackers : Array = teams.keys().filter(func(id : int) -> bool: return teams[id] == Team.ATTACKERS)
 	return not attackers.is_empty() and not attackers.any(is_in_play)
+
+
+##Every intruder is out and none of them can be revived any more (see could_be_revived). False when there are no intruders.
+static func are_intruders_down(teams : Dictionary, is_intruder : Callable, is_in_play : Callable, could_be_revived : Callable) -> bool:
+	if not is_intruder.is_valid():
+		return false
+	var intruders : Array = teams.keys().filter(is_intruder)
+	if intruders.is_empty() or intruders.any(is_in_play):
+		return false
+	return not could_be_revived.is_valid() or not intruders.any(could_be_revived)
 
 
 ##Whether a player on this team wins by carrying the target artifact out (see ArtifactEscape). Intruders always do.
@@ -75,7 +89,7 @@ func check_elimination() -> void:
 
 
 func _check_elimination() -> void:
-	if _running and are_all_attackers_out(_teams, _is_in_play):
+	if _running and (are_all_attackers_out(_teams, _is_in_play) or are_intruders_down(_teams, is_intruder, _is_in_play, could_be_revived)):
 		_decide(Reason.ATTACKERS_ELIMINATED)
 
 

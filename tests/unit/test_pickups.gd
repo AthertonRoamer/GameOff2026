@@ -44,14 +44,14 @@ func _ready() -> void:
 
 	#who may carry an artifact
 	check(placer.can_carry(Team.ATTACKERS, true), "intruders can take artifacts")
-	check(placer.can_carry(Team.ATTACKERS, false), "attacking guards can by default")
+	check(not placer.can_carry(Team.ATTACKERS, false), "attacking guards (imposters) can't by default")
 	check(not placer.can_carry(Team.DEFENDERS, false), "defenders can't by default")
-	placer.attacking_guards_can_pick_up = false
-	placer.defenders_can_pick_up = true
-	check(placer.can_carry(Team.ATTACKERS, true), "intruders still can with the guard option off")
-	check(not placer.can_carry(Team.ATTACKERS, false), "the attacking guard option turns them off")
-	check(placer.can_carry(Team.DEFENDERS, false), "the defender option turns them on")
 	placer.attacking_guards_can_pick_up = true
+	placer.defenders_can_pick_up = true
+	check(placer.can_carry(Team.ATTACKERS, true), "intruders still can with the guard option on")
+	check(placer.can_carry(Team.ATTACKERS, false), "the attacking guard option lets imposters take them")
+	check(placer.can_carry(Team.DEFENDERS, false), "the defender option turns them on")
+	placer.attacking_guards_can_pick_up = false
 	placer.defenders_can_pick_up = false
 
 	#placement
@@ -96,7 +96,10 @@ func _ready() -> void:
 	pickups._apply_due(NetworkTime.tick + pickups.apply_delay_ticks)
 	check(pickups.get_pickups().has(first), "out of reach: not taken")
 	take(first)
-	check(not pickups.get_pickups().has(first), "an attacking guard takes it off the floor")
+	check(pickups.get_pickups().has(first) and not first.can_interact(player), "a secretly attacking guard (an imposter) can't take an artifact")
+	player.role = preload("res://game/roles/infiltrator.tres")
+	take(first)
+	check(not pickups.get_pickups().has(first), "an intruder takes it off the floor")
 	check(player.inventory.slots.has(first.item), "and it is in the inventory")
 
 	#the pickup is generic: any item, and anyone when it has no rule

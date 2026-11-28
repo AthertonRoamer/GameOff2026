@@ -173,5 +173,20 @@ func _ready() -> void:
 				layers.append(path)
 	check(layers.is_empty(), "no map layer draws items lying about %s" % [layers])
 
+	#the wings map, chosen in the match setup: the game swaps it in, and everything that points at the map has to follow (its items, its turrets)
+	game.queue_free()
+	await get_tree().process_frame
+	var wings_game : Game = GAME_SCENE.instantiate()
+	wings_game.settings.map = 1
+	add_child(wings_game)
+	await get_tree().physics_frame
+	var wings : FacilityMap = wings_game.level.facility
+	check(wings.scene_file_path.ends_with("facility_map_wings.tscn"), "the wings map is the one in play")
+	check(not wings.item_rooms().is_empty() and not wings_game.item_spawner.roll(make_rng(5))["items"].is_empty(), "items turn up on the wings map (%d item rooms)" % wings.item_rooms().size())
+	var turret_nodes : int = wings.find_children("*", "Turret", true, false).size()
+	check(turret_nodes > 0 and wings_game.level.turrets.turrets.size() == turret_nodes, "the turret system has the wings map's turrets (%d of %d)" % [wings_game.level.turrets.turrets.size(), turret_nodes])
+	check(wings_game.level.control.turrets_on.size() == turret_nodes, "and the consoles can switch them")
+	check(wings_game.level.turrets.facility == wings, "it points at the map in play")
+
 	print("RESULT: %s" % ("PASS" if failures == 0 else "FAIL (%d)" % failures))
 	get_tree().quit(0 if failures == 0 else 1)

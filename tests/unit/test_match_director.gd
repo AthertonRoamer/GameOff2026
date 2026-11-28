@@ -50,6 +50,16 @@ func _ready() -> void:
 	check(not MatchDirector.are_all_attackers_out(teams, in_play_except([D1, D2])), "every defender out: the attackers have not won or lost")
 	check(not MatchDirector.are_all_attackers_out({D1: Team.DEFENDERS}, in_play_except([D1])), "a match with no attackers never counts them eliminated")
 
+	#the intruders down: A1 is the intruder, A2 an imposter
+	var intruder_a1 : Callable = func(id : int) -> bool: return id == A1
+	var nobody : Callable = func(_id : int) -> bool: return false
+	var anyone : Callable = func(_id : int) -> bool: return true
+	check(MatchDirector.are_intruders_down(teams, intruder_a1, in_play_except([A1]), nobody), "the intruder dead and no imposter medic: over, though the imposter lives")
+	check(not MatchDirector.are_intruders_down(teams, intruder_a1, in_play_except([A1]), anyone), "the intruder dead but an imposter medic can still revive them: not over")
+	check(not MatchDirector.are_intruders_down(teams, intruder_a1, in_play_except([A2]), nobody), "the intruder alive: not over")
+	check(not MatchDirector.are_intruders_down(teams, nobody, in_play_except([A1]), nobody), "a match without intruders never ends this way")
+	check(not MatchDirector.are_intruders_down(teams, Callable(), in_play_except([A1]), nobody), "nor when the director isn't told who the intruders are")
+
 	#the director, driven as the game drives it
 	var results : Array = []
 	var not_begun : MatchDirector = MatchDirector.new()
@@ -75,6 +85,20 @@ func _ready() -> void:
 	check(results.size() == 1, "the first result is final")
 	await get_tree().create_timer(0.2).timeout
 	check(returned[0], "the lobby returns everyone once the results have been up")
+	director.free()
+
+	results = []
+	var revivable : Array[bool] = [true]
+	director = make_director(in_play_except([A1]), results)
+	director.is_intruder = intruder_a1
+	director.could_be_revived = func(_id : int) -> bool: return revivable[0]
+	director.check_elimination()
+	await get_tree().process_frame
+	check(results.is_empty(), "the intruder down while an imposter medic could revive them: the match goes on")
+	revivable[0] = false
+	director.check_elimination()
+	await get_tree().process_frame
+	check(results == [MatchDirector.Reason.ATTACKERS_ELIMINATED], "once they can't be revived the match ends, with the imposter still alive")
 	director.free()
 
 	results = []

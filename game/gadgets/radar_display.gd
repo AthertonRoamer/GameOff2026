@@ -7,9 +7,9 @@ extends Node2D
 
 const BLIP_COLOUR : Color = Color("#58f08a")
 
-@export_range(1.0, 30.0, 0.5, "suffix:s") var pulse_seconds : float = 9.0
+@export_range(1.0, 30.0, 0.5, "suffix:s") var pulse_seconds : float = 3.0
 @export_range(100.0, 3000.0, 10.0, "suffix:px") var range_px : float = 700.0
-@export_range(0.5, 8.0, 0.1, "suffix:s") var blip_seconds : float = 2.5
+@export_range(0.5, 8.0, 0.1, "suffix:s") var blip_seconds : float = 2.0
 @export_range(0.0, 400.0, 5.0, "suffix:px/s") var min_speed : float = 140.0 ## slower than this is not picked up (a sneak is 125 px/s, a walk 250)
 
 var gadgets : GadgetSystem

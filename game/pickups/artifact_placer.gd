@@ -10,7 +10,7 @@ signal placed(positions : PackedVector2Array) #the artifacts are on their locati
 
 @export var artifacts : Array[Artifact] = []
 @export var pickups : PickupControl
-@export var attacking_guards_can_pick_up : bool = true
+@export var attacking_guards_can_pick_up : bool = false #a secretly attacking guard (an imposter) may take artifacts. Off: only intruders can
 @export var defenders_can_pick_up : bool = false
 
 
