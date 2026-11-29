@@ -103,6 +103,9 @@ func apply_rollback_overrides(main : Node) -> void:
 	if use_night_shift:
 		main.configuration.game_manager_scene = load("res://multiplayer_template/rollback/rollback_game_manager.tscn")
 		main.configuration.game_scene = load("res://game/game.tscn")
+		get_tree().node_added.connect(func(node : Node) -> void: #the intruders start with everyone: a scripted player who is the intruder must not stand waiting to deploy
+			if node is Game:
+				(node as Game).delayed_intruder_spawn = false)
 		if not use_phases: #play begins on the start tick, so the scripted checks don't wait out the role reveal. Every process does this, the lobby
 			#too: a peer that skipped them while the others didn't would turn its players on early
 			get_tree().node_added.connect(func(node : Node) -> void:

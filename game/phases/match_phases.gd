@@ -104,8 +104,9 @@ func _on_tick(_delta : float, tick : int) -> void:
 		if not multiplayer.get_peers().is_empty():
 			_schedule_end_remote.rpc(_index, _end_ticks[_index])
 	while _running and tick >= _end_ticks.get(_index, tick + 1): #(a peer that heard late catches up, through more than one phase if it has to)
+		var ended_on : int = _end_ticks[_index] #(the tick the lobby set, not this one: a peer that heard late still starts the next phase, and play, on the same tick as everyone)
 		current_phase().exit()
-		_start_phase(_index + 1, tick)
+		_start_phase(_index + 1, ended_on)
 
 
 func _is_lobby() -> bool:

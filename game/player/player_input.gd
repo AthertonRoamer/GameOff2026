@@ -21,6 +21,7 @@ var movement : Vector2 = Vector2.ZERO
 var aim : Vector2 = Vector2.ZERO
 var buttons : int = FLASHLIGHT | (1 << DELTA_SHIFT) #the flashlight starts on, no slot chosen, no wheel turn
 var active : bool = false #not sent: only this peer's own player is gathered
+var look_only : bool = false #not sent: while inactive, the aim still follows the mouse (an intruder waiting to deploy looks about from their spawn)
 var typing : bool = false #not sent: this peer is typing in the chat (ChatWindow). Nothing is gathered while it is, without touching `active`, which the phases and consoles own
 var at_console : bool = false #not sent: this player has a console's screen up (set by PlayerInteractor). It is gathered into `interacting` every frame, like the keys: a
 ##flag only set once can be put back by the rollback restoring an older tick's input, and the player stays at the console after leaving it (dying there, say)
@@ -90,7 +91,7 @@ func _took_press(action : StringName) -> int:
 func _gather() -> void:
 	var on : bool = active and not typing
 	movement = Input.get_vector("player_left", "player_right", "player_up", "player_down") if on else Vector2.ZERO
-	aim = (get_parent() as Node2D).get_global_mouse_position() if on else aim
+	aim = (get_parent() as Node2D).get_global_mouse_position() if on or (look_only and not typing) else aim
 	use_item = on and Input.is_action_pressed("player_use_active_item")
 	run = on and Input.is_action_pressed("player_run")
 	sneak = on and Input.is_action_pressed("player_sneak")

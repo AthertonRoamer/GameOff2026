@@ -77,7 +77,7 @@ func _say_aloud(sender : int, text : String) -> void:
 	if not speech_bubbles_enabled or not game.started:
 		return
 	var speaker : Player = game.spawner.players.get(sender)
-	if not is_instance_valid(speaker) or not speaker.is_alive():
+	if not is_instance_valid(speaker) or not speaker.is_alive() or speaker.waiting_to_deploy: #(an intruder not yet deployed is nowhere: no voice at their hidden spawn)
 		return
 	if speaker.role != null and speaker.role.silent_chat: #(the shade: no voice, no words over their head; the message still reaches the channel)
 		return

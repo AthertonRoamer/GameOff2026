@@ -26,6 +26,13 @@ signal play_started #every peer: the phases are over and the players can move (t
 @export var intruders_know_attackers : bool = true #intruders are told which guards are secretly on their side
 @export var attacking_guards_know_each_other : bool = false #secretly attacking guards are told about each other
 
+@export_group("Intruder deployment")
+@export var delayed_intruder_spawn : bool = true ## intruders come into the match some seconds after play begins. Off: they start with everyone
+@export_range(0.0, 600.0, 1.0, "suffix:s") var intruder_spawn_delay_seconds : float = 45.0 ## how long they wait, unless their player count has its own below
+@export var intruder_spawn_delay_by_player_count : Dictionary[int, float] = {3: 20.0} ## player count -> seconds: overrides the wait above for that many players
+## While they wait, intruders stand hidden in the spawn room they picked (nothing can see, hit or touch them, and they cannot act), watch the imposter (seeing what they
+## see) and can chat with them. With no imposter to watch (too few players, or not told who it is, or dead) they see from their spawn.
+
 @export_group("Debug")
 @export var debug_respawn_dead_players : bool = false #hides dead players and revives them (full health) after 3 seconds
 @export var debug_show_role_rings : bool = false #a ring in each player's role colour
@@ -68,6 +75,7 @@ var _target_artifact : int = -1 #lobby: the artifact the attackers are after, se
 var _designated_exit : String = "" #lobby: the exit the attackers must leave by, see DesignatedExitChooser
 var _setup_complete : bool = false
 var _spawned_members : Dictionary = {} #lobby: members whose game has spawned the players
+var _deploy_tick : int = -1 #the tick the waiting intruders come in (the same on every peer), -1 while nobody waits
 
 
 ##The match setup is applied here, before the children are ready: the map is swapped and debug switched off (DebugRemover strips it when its own _ready runs) before anything reads them.
@@ -106,7 +114,7 @@ func _ready() -> void:
 	pickups.rule_for = func(item : Item) -> Callable: return artifact_placer._can_player_carry if item is Artifact else Callable() #a dropped relic keeps its rule: defenders still can't take it
 	item_spawner.facility = level.facility
 	gadgets.facility = level.facility
-	gadgets.players = func() -> Array: return spawner.players.values()
+	gadgets.players = _players_in_world #(radar)
 	gadgets.player_lookup = level.player_lookup
 	gadgets.local_player = func() -> Player: return spawner.local_player if is_instance_valid(spawner.local_player) else null
 	gadgets.chat = chat_relay
@@ -114,29 +122,33 @@ func _ready() -> void:
 	gadgets.sight = $PlayerSight
 	level.hitscan.world_collision_mask |= FacilityTileSet.GADGET_LAYER #(a shot can break a coms hacker)
 	abilities.pickups = pickups
-	abilities.players = func() -> Array: return spawner.players.values()
+	abilities.players = _players_in_world
 	abilities.player_lookup = level.player_lookup
 	abilities.build(level.facility)
 	artifact_escape.facility = level.facility
-	artifact_escape.players = func() -> Array: return spawner.players.values()
+	artifact_escape.players = _players_in_world
 	level.projectiles.lag_compensator = lag_compensator
-	level.projectiles.can_hit = func(target : Node) -> bool: return target.is_alive()
+	level.projectiles.can_hit = func(target : Node) -> bool: return target.is_alive() and not target.get(&"waiting_to_deploy")
 	level.projectiles.projectile_hit.connect(_on_projectile_hit)
 	player_setup.lag_compensator = lag_compensator
 	player_setup.projectile_manager = level.projectiles
 	player_setup.hitscan_manager = level.hitscan
 	level.hitscan.lag_compensator = lag_compensator
-	level.hitscan.can_hit = func(target : Node) -> bool: return target.is_alive()
-	level.hitscan.targets = func() -> Array: return spawner.players.values()
+	level.hitscan.can_hit = func(target : Node) -> bool: return target.is_alive() and not target.get(&"waiting_to_deploy")
+	level.hitscan.targets = _players_in_world
 	level.hitscan.player_of = func(peer_id : int) -> Player: return spawner.players.get(peer_id)
-	level.turrets.players = func() -> Array: return spawner.players.values() #who the turrets watch for (intruders only)
+	level.turrets.players = _players_in_world #who the turrets watch for (intruders only, once they have deployed)
 	level.hitscan.sight = $PlayerSight.visibility #shots and bullets are only seen as well as the local player can see where they are
 	level.projectiles.sight = $PlayerSight.visibility
 	level.blood.sight = $PlayerSight.visibility #and so is blood on the floor
 	pickups.sight = $PlayerSight.visibility #and items on the floor: ammo and relics
 	$PlayerSight.ambient = level.darkness.color
-	$PlayerSight.players = func() -> Array: return spawner.players.values()
-	$PlayerSight.local_player = func() -> Player: return spawner.local_player
+	$PlayerSight.players = _players_in_world #(an intruder waiting to deploy is seen by nobody)
+	$PlayerSight.local_player = func() -> Player: #an intruder waiting to deploy sees what the imposter they watch sees
+		var me : Player = spawner.local_player
+		if is_instance_valid(me) and me.waiting_to_deploy and spectator.is_spectating() and spectator.target is Player:
+			return spectator.target
+		return me
 	$PlayerSight.room_lights = level.lights #rooms' ceiling lights are drawn where the local player has a line of sight to them
 	level.hitscan.shot_hit.connect(_on_projectile_hit) #(the same hit as a bullet makes: damage and the way it was going)
 	level.hitscan.door_shot.connect(func(door : FacilityDoor) -> void: #(lobby) a shot opens a shut door; it can be shut again. A locked one stays
@@ -151,10 +163,14 @@ func _ready() -> void:
 	abilities.own_player = func() -> Player: return spawner.local_player if is_instance_valid(spawner.local_player) else null
 	chat_relay.game = self
 	_setup_map_intel()
-	spectator.players = func() -> Array: return spawner.players.values()
+	spectator.players = _players_in_world
 	spectator.local_player = func() -> Player: return spawner.local_player
 	spectator.name_of = func(player : Player) -> String: return chat_relay._name_of(player.member_id()) if spawner.lobby != null else String(player.name)
 	spectator.allowed = func() -> bool: return started and not settings.is_deathmatch() and not end_screen.visible
+	spectator.deploy_seconds_left = func() -> float:
+		var me : Player = spawner.local_player
+		return float(_deploy_tick - NetworkTime.tick) / NetworkTime.tickrate if is_instance_valid(me) and me.waiting_to_deploy else -1.0
+	spectator.ally = _watched_ally
 	level.sound.listener = func() -> Variant: #sounds are heard from where this peer's own player is, or from the one being spectated
 		if spectator.is_spectating():
 			return spectator.target.global_position
@@ -210,6 +226,7 @@ func start() -> void:
 func _begin_play(tick : int) -> void:
 	started = true
 	player_hud.show_chat_early(false)
+	_hold_back_intruders(tick) #(before the players are switched on: a waiting intruder stays off)
 	set_players_active(true)
 	player_hud.visible = true
 	if spawner.lobby != null and spawner.lobby.is_master:
@@ -227,6 +244,58 @@ func _begin_play(tick : int) -> void:
 		match_director.begin(assignment["teams"], _build_roster(), _is_in_play)
 		match_director.check_elimination() #in case every attacker left during the phases
 	play_started.emit()
+
+
+## How long the intruders wait before they deploy, in a match of this many players: 0 when delayed_intruder_spawn is off, and in a deathmatch (it has no intruders).
+func intruder_spawn_delay(player_count : int) -> float:
+	if not delayed_intruder_spawn or settings.is_deathmatch():
+		return 0.0
+	return maxf(intruder_spawn_delay_by_player_count.get(player_count, intruder_spawn_delay_seconds), 0.0)
+
+
+## Every peer, as play begins: the intruders are held back (Player.set_waiting) until the deploy tick. Every peer works it out from the same start tick and the same
+## players (all of them were spawned before the phases), so they all hold them back, and let them in, on the same tick.
+func _hold_back_intruders(tick : int) -> void:
+	var delay : float = intruder_spawn_delay(spawner.players.size())
+	if delay <= 0.0:
+		return
+	var held : bool = false
+	for player : Variant in spawner.players.values():
+		if is_instance_valid(player) and player.role != null and player.role.is_intruder():
+			player.set_waiting(true)
+			held = true
+	if held:
+		_deploy_tick = tick + ceili(delay * NetworkTime.tickrate)
+		Main.output("Intruders deploy in %.0f s (tick %d)" % [delay, _deploy_tick])
+
+
+func _process(_delta : float) -> void:
+	if _deploy_tick >= 0 and NetworkTime.tick >= _deploy_tick:
+		_deploy_intruders()
+
+
+## Every peer, on the deploy tick: the waiting intruders come in where they picked to start, and can act if play is still on.
+func _deploy_intruders() -> void:
+	_deploy_tick = -1
+	for player : Variant in spawner.players.values():
+		if is_instance_valid(player) and player.waiting_to_deploy:
+			player.set_waiting(false)
+			player.set_active(player.is_alive() and not end_screen.visible)
+	Main.output("Intruders deployed")
+
+
+## Every player who is in the world: not an intruder still waiting to deploy. Dead bodies are in it. What sees, hits or senses players uses this.
+func _players_in_world() -> Array:
+	return spawner.players.values().filter(func(player : Variant) -> bool: return is_instance_valid(player) and player.is_present())
+
+
+## The ally an intruder waiting to deploy watches: a living guard this peer knows to be on the attackers' side (the imposter), or null.
+func _watched_ally() -> Player:
+	for player : Variant in spawner.players.values():
+		if is_instance_valid(player) and player != spawner.local_player and player.is_alive() and player.is_present() \
+				and player.team == Team.ATTACKERS and not (player.role != null and player.role.is_intruder()):
+			return player
+	return null
 
 
 func end() -> void:
