@@ -10,7 +10,6 @@ light_cost = 1.0
 camera_cost = 5.0
 turret_cost = 5.0
 region_generator_output = 12.0
-whole_map_generator_output = 20.0
 generator_health = 300.0
 start_seconds = 4.0
 repair_seconds = 8.0

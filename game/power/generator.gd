@@ -3,7 +3,7 @@ class_name Generator
 extends StaticBody2D
 
 ##A backup generator, seen from above. Put generator.tscn under the map's Props node, standing in a room. When it runs it gives power points per second
-##(see PowerGrid), either to the region of the room it stands in (scope REGION) or to the whole map's shared pool (WHOLE_MAP).
+##to the region (the wing) of the room it stands in, and to that one only (see PowerGrid).
 ##
 ##A guard or an intruder starts it by holding E on it (a progress bar fills), and anyone can turn a running one off the same way; it is off at the start of a match unless `starts_running` is ticked. It is solid: it
 ##blocks players and shots, and a shot that ends on it damages it (it is in HitscanManager.SHOOTABLE_GROUP). Shot down to nothing it stops, and a guard
@@ -11,7 +11,6 @@ extends StaticBody2D
 ##It only draws and asks: what state it is in is decided by the lobby (PowerGrid), which tells every peer.
 ##Numbers left at -1 come from the level's PowerSettings (power_settings.tres), so most generators need no settings of their own.
 
-enum Scope { REGION, WHOLE_MAP }
 enum State { OFF, RUNNING, DESTROYED }
 
 const SIZE : Vector2 = Vector2(52.0, 34.0) #the cabinet, in world pixels (44 per metre)
@@ -21,9 +20,7 @@ const ART_BROKEN : Texture2D = preload("res://game/power/art/generator_broken.pn
 const LAMP_AT : Vector2 = Vector2(20.0, -10.0) #where the art has its lamp socket, gauge, fan and a clear corner, in world pixels from the middle
 const GAUGE_AT : Vector2 = Vector2(11.5, 7.5)
 const FAN_AT : Vector2 = Vector2(-0.25, 0.0)
-const MARK_AT : Vector2 = Vector2(20.5, 10.0)
 
-@export var scope : Scope = Scope.REGION : set = _set_scope ## REGION: powers the region of the room it stands in. WHOLE_MAP: powers the shared pool every region draws on
 @export var starts_running : bool = false : set = _set_starts_running ## running when the match starts, without anyone holding E on it
 @export_range(-1.0, 500.0, 1.0, "or_greater") var output_override : float = -1.0 ## points per second; -1 uses PowerSettings
 @export_range(-1.0, 2000.0, 1.0, "or_greater") var health_override : float = -1.0 ## damage it takes to go down; -1 uses PowerSettings
@@ -69,9 +66,7 @@ func _process(delta : float) -> void:
 func output() -> float:
 	if output_override >= 0.0:
 		return output_override
-	if _settings() == null:
-		return 0.0
-	return _settings().whole_map_generator_output if scope == Scope.WHOLE_MAP else _settings().region_generator_output
+	return _settings().region_generator_output if _settings() != null else 0.0
 
 
 func max_health() -> float:
@@ -100,7 +95,7 @@ func get_prompt() -> String:
 	if state == State.RUNNING:
 		return "Hold E   turn off the generator"
 	var what : String = "repair the generator" if state == State.DESTROYED else "start the generator"
-	return "Hold E   %s (%s)" % [what, "whole facility" if scope == Scope.WHOLE_MAP else (grid.facility.region_name(region) if grid != null else region)]
+	return "Hold E   %s (%s)" % [what, grid.facility.region_name(region) if grid != null else region]
 
 
 func is_in_reach(world_position : Vector2) -> bool:
@@ -177,17 +172,12 @@ func _draw() -> void:
 	if lamp != LAMP_OFF:
 		draw_circle(LAMP_AT, 3.2, Color(lamp, 0.28))
 	draw_circle(LAMP_AT, 1.6, lamp)
-	var mark : Color = Palette.ITEM #the scope, on the cabinet: a ring for the whole map, a dot for a region
-	if scope == Scope.WHOLE_MAP:
-		draw_arc(MARK_AT, 2.8, 0.0, TAU, 16, mark, 1.3, true)
-	else:
-		draw_circle(MARK_AT, 1.1, Palette.VOID) #(small and dark, so it is not taken for a second lamp)
 	if not Engine.is_editor_hint() and state != State.OFF and health < max_health(): #damage: a bar over it
 		var bar : Rect2 = Rect2(-SIZE / 2.0 + Vector2(0.0, -9.0), Vector2(SIZE.x, 4.0))
 		draw_rect(bar, Palette.VOID)
 		draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(health / max_health(), 0.0, 1.0), bar.size.y)), Palette.ALARM if health < max_health() * 0.35 else Palette.BACKUP)
 	if Engine.is_editor_hint():
-		var text : String = ("MAP" if scope == Scope.WHOLE_MAP else "REGION") + (" - ON" if starts_running else "")
+		var text : String = "GENERATOR" + (" - ON" if starts_running else "")
 		draw_string(ThemeDB.fallback_font, Vector2(-SIZE.x / 2.0, SIZE.y / 2.0 + 14.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Palette.BACKUP if starts_running else Palette.MUTED)
 
 
@@ -198,8 +188,8 @@ func _get_configuration_warnings() -> PackedStringArray:
 	var at : Vector2 = map.to_local(global_position)
 	if map.room_at(at) == "":
 		return PackedStringArray(["This generator is not on any room's floor. Drag it into a room."])
-	if scope == Scope.REGION and map.region_at(at) == "":
-		return PackedStringArray(["This region generator stands in a room that is in no region, so it powers nothing. Put the room in a region, or set scope to Whole map."])
+	if map.region_at(at) == "":
+		return PackedStringArray(["This generator stands in a room that is in no region, so it powers no wing. Put the room in a region."])
 	return PackedStringArray()
 
 
@@ -212,12 +202,6 @@ func _set_state(value : State) -> void:
 func _set_health(value : float) -> void:
 	health = value
 	queue_redraw()
-
-
-func _set_scope(value : Scope) -> void:
-	scope = value
-	queue_redraw()
-	update_configuration_warnings()
 
 
 func _set_starts_running(value : bool) -> void:

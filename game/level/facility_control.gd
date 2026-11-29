@@ -264,6 +264,31 @@ func force_open(door : FacilityDoor) -> void:
 	_accept("door", door.door_index, FacilityDoor.State.OPEN)
 
 
+##Lobby: a shot struck a shut door and takes this share of it (one over the gun's magazine size, so a full magazine opens it). The wear builds up over
+##shots from anyone and any gun, is shown on the door on every peer, and is gone once the door changes. A locked door takes none.
+func shoot_door(door : FacilityDoor, share : float) -> void:
+	if not _active or not _is_lobby() or door == null or share <= 0.0 or door.state != FacilityDoor.State.CLOSED or is_pending(door):
+		return
+	_set_wear(door.door_index, minf(door.wear + share, 1.0))
+	if not multiplayer.get_peers().is_empty():
+		_door_worn.rpc(door.door_index, door.wear)
+	if door.wear >= 0.999:
+		if power != null:
+			power.remove_load(PowerGrid.door_key(door)) #(it no longer takes power to hold)
+		force_open(door)
+
+
+func _set_wear(index : int, wear : float) -> void:
+	if index >= 0 and index < facility.doors.size():
+		facility.doors[index].wear = wear
+
+
+@rpc("authority", "call_remote", "reliable")
+func _door_worn(index : int, wear : float) -> void:
+	if _active:
+		_set_wear(index, wear)
+
+
 # ------------------------------------------------------------------ switches (a light, a camera or a turret), by kind
 func _switch_count(kind : String) -> int:
 	match kind:

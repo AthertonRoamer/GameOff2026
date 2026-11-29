@@ -20,7 +20,7 @@ const DEAD_Z : int = -10 #z_index of a dead player: above the floor (FacilityMap
 @export var starting_spare_rounds : int = 24 #ammunition besides the gun's magazine (the role sets it)
 @export var stamina_max : float = 100.0 #running uses it up, and it comes back while the player does not run
 @export var stamina_drain : float = 28.0 #per second of running
-@export var stamina_regen : float = 16.0 #per second of not running
+@export var stamina_regen : float = 12.0 #per second of not running
 @export var stamina_recover_at : float = 25.0 #a player who ran out (winded) cannot run again until they have this much back
 
 @onready var input : PlayerInput = $Input

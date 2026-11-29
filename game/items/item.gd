@@ -17,6 +17,7 @@ enum ClickUse {
 
 @export var item_name : String = ""
 @export var icon : Texture2D
+@export_range(0.0, 200.0, 1.0, "suffix:px") var floor_size_px : float = 0.0 ## how big its icon is drawn lying on the floor; 0: the pickup's own size (Pickup.icon_size_px)
 @export var cooldown_ticks : int = 0 #ticks before this item can be used again
 @export var drawable : bool = false #held out in the hands (a gun): selecting it draws it, H holsters or draws it, and it can only be used while drawn
 @export var click_use : ClickUse = ClickUse.NONE ## what clicking with it chosen does, for an item that is not drawable

@@ -126,7 +126,7 @@ func _ready() -> void:
 	var shots_before : int = hitscan.shots_seen
 	var tracers_before : int = hitscan.get_child_count()
 	var doors_opened : Array = [0]
-	var count_door : Callable = func(_door : FacilityDoor) -> void: doors_opened[0] += 1
+	var count_door : Callable = func(_door : FacilityDoor, _shooter : Node) -> void: doors_opened[0] += 1
 	hitscan.door_shot.connect(count_door)
 	var shot : bool = hitscan.fire(me, 1, me.global_position, Vector2.UP, NetworkTime.tick + 500, KNIFE.damage, 60.0, 0, Color.TRANSPARENT, 1, 0.0, true, 2.0)
 	check(shot and hitscan.get_child_count() == tracers_before and hitscan.shots_seen == shots_before, "a blow draws no tracer")

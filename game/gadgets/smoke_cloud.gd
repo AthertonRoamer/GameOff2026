@@ -17,6 +17,7 @@ const Z : int = 6 ## drawn over the players and the walls
 @export var fade_seconds : float = 3.0
 
 var age : float = 0.0
+var _puff_art : Texture2D = load("res://game/gadgets/art/smoke_puff.png") #drawn by tools/art/make_gear.py (loaded with the cloud, not preloaded: see Turret)
 var _puffs : Array[Dictionary] = [] #{"at": Vector2 (offset), "r": float, "spin": float}: the look of it, a few overlapping blobs
 
 
@@ -26,6 +27,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var rng : RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = hash(global_position) #(the same on every peer, though only the look depends on it)
 	for i in 14:
@@ -94,9 +96,17 @@ static func blocks(tree : SceneTree, a : Vector2, b : Vector2) -> bool:
 func _draw() -> void:
 	var thick : float = density()
 	var grown : float = reach() / radius_px
-	for puff : Dictionary in _puffs:
-		var at : Vector2 = (puff["at"] as Vector2).rotated(float(puff["spin"]) * age * 0.2) * grown
-		var r : float = float(puff["r"]) * grown
-		for ring in 3: #soft edges: each blob is three circles, fainter outward
-			draw_circle(at, r * (1.0 - ring * 0.18), Color(0.62, 0.64, 0.66, 0.2 * thick))
-	draw_circle(Vector2.ZERO, reach() * 0.55, Color(0.66, 0.68, 0.7, 0.35 * thick))
+	_billow(Vector2.ZERO, reach() * 0.78, age * 0.05, 0.92 * thick) #the thick middle
+	for i in _puffs.size():
+		var puff : Dictionary = _puffs[i]
+		var spin : float = float(puff["spin"])
+		var at : Vector2 = (puff["at"] as Vector2).rotated(spin * age * 0.2) * grown
+		_billow(at, float(puff["r"]) * grown * 1.15, i * 2.4 + spin * age * 0.6, 0.72 * thick) #each turns slowly its own way
+	_billow(Vector2.ZERO, reach() * 0.5, -age * 0.08, 0.6 * thick)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## One billow, r px from its middle to its edge.
+func _billow(at : Vector2, r : float, turn : float, alpha : float) -> void:
+	draw_set_transform(at, turn, Vector2.ONE)
+	draw_texture_rect(_puff_art, Rect2(-Vector2.ONE * r, Vector2.ONE * r * 2.0), false, Color(1.0, 1.0, 1.0, alpha))

@@ -41,7 +41,7 @@ does the counting, and the lobby decides every change.
   - The membership is stored on the rooms: each `FacilityRoom` has a `region` dropdown. Select several rooms and set it once to assign them all.
   - Each room shows a band in its region's colour, with the region's name under the room's name.
 - **Generators**: drag `game/power/generator.tscn` under `Props`, standing in a room.
-  - `scope` is *Region* (powers the region of the room it stands in) or *Whole map* (feeds a shared pool every region draws on).
+  - A generator powers the region (wing) of the room it stands in, and only that one. A region ticked `shared` (the atrium, the core) needs no generator: it runs on any wing's spare power.
   - Tick `starts_running` for one that is already running when the match starts. Otherwise a guard has to hold E on it.
   - The `*_override` numbers replace the defaults for that generator; -1 keeps the default.
   - They are solid. Shots damage them, and one shot down stops; a guard holds E longer to repair it.

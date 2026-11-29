@@ -28,9 +28,8 @@ func _ready() -> void:
 	add_child(map)
 	await get_tree().process_frame
 
-	var generator : Generator = GENERATOR_SCENE.instantiate() #a whole-map generator of our own: powers every region through the pool
+	var generator : Generator = GENERATOR_SCENE.instantiate() #a generator of our own, in the region the test works in
 	generator.name = "TestGenerator"
-	generator.scope = Generator.Scope.WHOLE_MAP
 	map.props_node.add_child(generator)
 	generator.global_position = map.to_global(Vector2(-4000, -4000))
 	var grid : PowerGrid = PowerGrid.new()
@@ -42,7 +41,10 @@ func _ready() -> void:
 	control.power = grid
 	add_child(control)
 	grid.control = control
+	var parked : Vector2 = generator.global_position
+	generator.global_position = map.to_global(map.room_center_px(map.light_rooms[0])) #(its region is the one it stands in when the grid is built)
 	grid.build()
+	generator.global_position = parked #(out of everyone's way)
 	for each : Generator in grid.generators:
 		grid.set_generator(each, Generator.State.OFF)
 

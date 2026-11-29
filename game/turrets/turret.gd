@@ -28,6 +28,11 @@ const FLASH_SECONDS : float = 0.06
 @export var settings : TurretSettings = DEFAULT_SETTINGS : set = _set_settings ## its numbers. Shared by every turret; Make Unique to tune this one alone
 @export_range(0.0, 3.0, 0.05, "suffix:m") var height : float = 1.0 ## how tall it is: its shadow falls on lower things in a flashlight beam (see LightLayers)
 
+#its pictures (tools/art/make_gear.py), loaded with the turret and not with the script: preloading them adds to the load order cycle the tests hit
+var _art_base : Texture2D = load("res://game/turrets/art/turret_base.png")
+var _art_head : Texture2D = load("res://game/turrets/art/turret_head.png") #facing right, turning about the picture's middle
+var _art_head_broken : Texture2D = load("res://game/turrets/art/turret_head_broken.png")
+
 var system : TurretSystem #set by the system when it finds the turret
 var index : int = -1 #its place among the system's turrets (the same on every peer: the scene is the same)
 var region : String = "" #the region of the room it stands in: what pays for it
@@ -54,6 +59,7 @@ var _laser : Node2D
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	collision_layer = FacilityTileSet.WORLD_LAYER | FacilityTileSet.PROP_LAYER #solid like a wall: stops players and shots; and furniture: shadows in flashlight beams
 	collision_mask = 0
 	var tier : LightLayers.Tier = LightLayers.tier_of(height)
@@ -343,21 +349,17 @@ func _draw() -> void:
 			cone.append(Vector2.from_angle(local_facing - half + 2.0 * half * i / 24.0) * s.range_px)
 		draw_colored_polygon(cone, Color(Palette.ALARM, 0.07))
 		draw_polyline(cone + PackedVector2Array([Vector2.ZERO]), Color(Palette.ALARM, 0.4), 1.0, true)
-	draw_circle(Vector2(2.0, 3.0), RADIUS + 1.5, Color(0, 0, 0, 0.35)) #its shadow
-	draw_circle(Vector2.ZERO, RADIUS, Palette.WALL_TOP)
-	draw_arc(Vector2.ZERO, RADIUS, 0.0, TAU, 24, Palette.METAL, 1.5, true)
-	for i in 4: #the bolts on the base
-		draw_circle(Vector2.from_angle(PI / 4.0 + i * PI / 2.0) * (RADIUS - 3.5), 1.1, Palette.WALL)
+	var base_size : Vector2 = _art_base.get_size() * FacilityTileSet.ART_SCALE
+	draw_texture_rect(_art_base, Rect2(-base_size / 2.0, base_size), false) #(its soft shadow is in the picture)
 	var local_aim : float = (aim if not Engine.is_editor_hint() else facing()) - global_rotation
 	if broken:
 		local_aim += 0.5 #knocked askew
+	var head : Texture2D = _art_head_broken if broken else _art_head
+	var head_size : Vector2 = head.get_size() * FacilityTileSet.ART_SCALE
+	draw_set_transform(Vector2(1.5, 2.5), local_aim, Vector2.ONE) #the head's shadow on the mount, falling the same way whichever way it points
+	draw_texture_rect(head, Rect2(-head_size / 2.0, head_size), false, Color(0, 0, 0, 0.4))
 	draw_set_transform(Vector2.ZERO, local_aim, Vector2.ONE) #the head turns
-	var body : Color = Palette.WALL if broken else Palette.METAL
-	draw_rect(Rect2(-8.0, -7.0, 15.0, 14.0), body)
-	draw_rect(Rect2(-8.0, -7.0, 15.0, 14.0), Palette.WALL, false, 1.0)
-	draw_rect(Rect2(6.0, -2.0, BARREL - 6.0, 4.0), Palette.WALL_TOP if not broken else Palette.WALL)
-	draw_rect(Rect2(BARREL - 3.0, -2.6, 3.0, 5.2), Palette.WALL)
-	draw_circle(Vector2(-2.0, 0.0), 2.4, Palette.DEEP) #the sensor eye: always dark, so nobody can tell from it whether it is on
+	draw_texture_rect(head, Rect2(-head_size / 2.0, head_size), false)
 	if _flash_left > 0.0:
 		draw_circle(Vector2(BARREL + 3.0, 0.0), 5.0, Color(Palette.FLASH, 0.9))
 		draw_circle(Vector2(BARREL + 3.0, 0.0), 8.0, Color(Palette.BACKUP, 0.35))

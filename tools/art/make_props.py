@@ -12,6 +12,9 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from furniture_details import dress  # noqa: E402
+
 S = 3  # supersampling
 NAVY = np.array([22.0, 32.0, 60.0])
 GRAIN = 0.0  # surface speckle: off, a cel look wants clean bands of tone (1.0 gives the smooth sprites their dirt)
@@ -234,6 +237,7 @@ def barrel(colour, label=None, size=150, seed=1):
     elif isinstance(label, tuple):  # the first version's plain diamond
         poly(img, [(lx, ly - 13), (lx + 13, ly), (lx, ly + 13), (lx - 13, ly)], fill=label + (230,))
         poly(img, [(lx, ly - 7), (lx + 7, ly), (lx, ly + 7), (lx - 7, ly)], outline=(20, 20, 20, 230), width=1.6)
+    dress(sys.modules[__name__], img, "barrel", pad, size, size)
     return finish(img)
 
 
@@ -260,6 +264,7 @@ def plastic_drum(colour=(56, 78, 110), size=150):
     disc(img, c - r * 0.3, c - r * 0.25, r * 0.16, tuple(v * 0.9 for v in colour), tuple(v * 0.55 for v in colour), bev=1.5)  # screw cap
     disc(img, c - r * 0.3, c - r * 0.25, r * 0.08, (230, 230, 232), (150, 150, 156), bev=0.8)
     disc(img, c + r * 0.25, c + r * 0.3, r * 0.1, tuple(v * 0.9 for v in colour), tuple(v * 0.55 for v in colour), bev=1.2)
+    dress(sys.modules[__name__], img, "plastic_drum", pad, size, size)
     return finish(img)
 
 
@@ -299,6 +304,7 @@ def wood_crate(size=210, seed=3):
         dot(img, cx + 1, cy + 1.2, 2.8, (30, 20, 12), 160)
         dot(img, cx, cy, 2.6, (150, 150, 156))
         dot(img, cx - 0.7, cy - 0.7, 1, (240, 240, 245))
+    dress(sys.modules[__name__], img, "wood_crate", o, size, size)
     return finish(img)
 
 
@@ -319,6 +325,7 @@ def cardboard(w=170, h=120, seed=4, tape=True, label=True):
         shape(img, "rect", (o + w * 0.64, o + h * 0.12, o + w * 0.9, o + h * 0.42), (236, 236, 232), (206, 206, 202), r=1, bev=1)
         for i in range(3):
             line(img, [(o + w * 0.67, o + h * (0.19 + i * 0.07)), (o + w * (0.72 + 0.12 * (i % 2 == 0)), o + h * (0.19 + i * 0.07))], 1.4, (50, 50, 60), 190)
+    dress(sys.modules[__name__], img, "cardboard", o, w, h)
     return finish(img)
 
 
@@ -353,6 +360,7 @@ def pallet(size=210, seed=5, boards=7):
         for nx in (o + 16, o + size / 2, o + size - 16):
             dot(img, nx + 0.8, y0 + bh / 2 + 1, 2.3, (30, 20, 12), 150)
             dot(img, nx, y0 + bh / 2, 2.1, (140, 140, 146))
+    dress(sys.modules[__name__], img, "pallet", o, size, size)
     return finish(img)
 
 
@@ -379,6 +387,7 @@ def tire(size=150):
         a = i / 5 * math.tau - 1.2
         disc(img, c + math.cos(a) * r * 0.22, c + math.sin(a) * r * 0.22, 4.2, (210, 212, 218), (80, 82, 90), bev=0.8)
     disc(img, c, c, r * 0.1, (200, 202, 208), (90, 92, 98), bev=1)
+    dress(sys.modules[__name__], img, "tire", pad, size, size)
     return finish(img)
 
 
@@ -394,6 +403,7 @@ def gas_cylinder(colour=(66, 128, 84), size=70):
     shape(img, "rect", (c - r * 0.3, c - r * 0.72, c + r * 0.3, c - r * 0.3), (176, 178, 184), (90, 92, 100), bev=1.5, r=2)  # valve body
     shape(img, "rect", (c + r * 0.1, c - r * 0.12, c + r * 0.9, c + r * 0.08), (176, 178, 184), (90, 92, 100), bev=1.2, r=2)  # outlet
     disc(img, c, c, r * 0.18, (190, 192, 198), (90, 92, 100), bev=1)
+    dress(sys.modules[__name__], img, "gas_cylinder", pad, size, size)
     return finish(img)
 
 
@@ -411,6 +421,7 @@ def keg(size=130):
     img.alpha_composite(layer)
     disc(img, c, c, r * 0.3, (230, 234, 240), (100, 104, 114), bev=2)
     disc(img, c, c, r * 0.16, (90, 94, 104), (40, 42, 48), bev=1.2)
+    dress(sys.modules[__name__], img, "keg", pad, size, size)
     return finish(img)
 
 
@@ -430,6 +441,7 @@ def pallet_jack(seed=9):
     shape(img, "rect", (o + 6, o + h / 2 - 28, o + 22, o + h / 2 + 28), (28, 28, 32), (12, 12, 14), bev=1.8, r=6)  # the grip
     dot(img, o + 14, o + h / 2 - 14, 3.2, (200, 40, 40))
     dot(img, o + 14, o + h / 2 + 14, 3.2, (60, 170, 80))
+    dress(sys.modules[__name__], img, "pallet_jack", o, w, h)
     return finish(img)
 
 
@@ -445,6 +457,7 @@ def black_tote(w=200, h=140):
     for i in range(5):  # ribs on the lid
         line(img, [(o + 24 + i * (w - 48) / 4, o + 18), (o + 24 + i * (w - 48) / 4, o + h - 18)], 1.8, (14, 14, 16), 160)
         line(img, [(o + 25 + i * (w - 48) / 4, o + 18), (o + 25 + i * (w - 48) / 4, o + h - 18)], 1.2, (150, 154, 166), 55)
+    dress(sys.modules[__name__], img, "black_tote", o, w, h)
     return finish(img)
 
 
@@ -464,6 +477,7 @@ def metal_cabinet(w=170, h=110):
     img.alpha_composite(layer)
     for x in (o + 14, o + w - 22):
         shape(img, "rect", (x, o + h - 4, x + 8, o + h + 6), (150, 154, 164), (80, 84, 94), bev=1, r=1)
+    dress(sys.modules[__name__], img, "metal_cabinet", o, w, h)
     return finish(img)
 
 
@@ -499,6 +513,7 @@ def rack(units=2, seed=11):
             shape(img, "rect", (ux, uy, ux + 17, uy + 17), (64, 108, 178), (28, 52, 100), bev=2.5, r=2)
             shape(img, "rect", (ux + 4, uy + 4, ux + 13, uy + 13), (30, 56, 106), (18, 34, 70), bev=1, r=1)
             dot(img, ux + 8.5, uy + 8.5, 1.6, (170, 190, 220))
+    dress(sys.modules[__name__], img, "rack", o, w, h, units=units)
     return finish(img)
 
 

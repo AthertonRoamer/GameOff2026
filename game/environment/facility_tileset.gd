@@ -4,8 +4,8 @@ extends RefCounted
 ##Builds the facility's TileSet from the rendered atlases in art/ (made by render/env_render.gd from 3D pieces photographed from above).
 ##The art is drawn at 176 px per metre like the cel character sheets, so a quarter metre cell is 44 px. The map draws its tile layers at ART_SCALE
 ##(0.25), which makes a cell 11 px and keeps the world at 44 px per metre, the same scale the 0.25-scaled character sprites use.
-##  source 0, floors: one plain tile
-##  source 1, walls:  16 x 16, tile index = bitmask of which neighbours are wall (see NEIGHBOURS)
+##  source 0, floors: 16 x 16, one picture of concrete cut into cells and repeated over the map (floor_atlas)
+##  source 1, walls:  16 x 32, tile index = bitmask of which neighbours are wall (see NEIGHBOURS); the lower 16 rows are the same with a panel joint (wall_atlas)
 ##  source 2, shadows: 16 x 16, soft shadow for a floor cell, tile index = bitmask of which neighbours are wall
 ##The tiles only draw. The walls' collision (physics layer 2, "world") and light occluders are made by the map from the wall cells joined into rectangles
 ##(FacilityMap._build_wall_body).
@@ -48,8 +48,8 @@ static func bake() -> Error:
 static func build() -> TileSet:
 	var tile_set : TileSet = TileSet.new()
 	tile_set.tile_size = Vector2i(ART_TILE, ART_TILE)
-	_add_source(tile_set, SOURCE_FLOORS, "floors.png", 1, 1)
-	_add_source(tile_set, SOURCE_WALLS, "walls.png", 16, 16)
+	_add_source(tile_set, SOURCE_FLOORS, "floors.png", EnvSmooth.FLOOR_CELLS, EnvSmooth.FLOOR_CELLS)
+	_add_source(tile_set, SOURCE_WALLS, "walls.png", 16, 32)
 	_add_source(tile_set, SOURCE_SHADOWS, "shadows.png", 16, 16)
 	return tile_set
 
@@ -60,6 +60,17 @@ static func neighbour_mask(cell : Vector2i, cells : Dictionary) -> int:
 		if cells.has(cell + NEIGHBOURS[i]):
 			mask |= 1 << i
 	return mask
+
+
+##The floor tile for a map cell: its own piece of the floor picture, which repeats over the map.
+static func floor_atlas(cell : Vector2i) -> Vector2i:
+	return Vector2i(posmod(cell.x, EnvSmooth.FLOOR_CELLS), posmod(cell.y, EnvSmooth.FLOOR_CELLS))
+
+
+##The wall tile for a map cell with these neighbours: every few cells along a wall the one with a panel joint (only straight stretches differ).
+static func wall_atlas(cell : Vector2i, mask : int) -> Vector2i:
+	var joint : bool = posmod(cell.x + cell.y, EnvSmooth.WALL_JOINT_EVERY) == 0
+	return mask_to_atlas(mask) + (Vector2i(0, 16) if joint else Vector2i.ZERO)
 
 
 static func mask_to_atlas(mask : int) -> Vector2i:

@@ -17,6 +17,7 @@ const BADGE_SIZE : Vector2 = Vector2(220.0, 44.0)
 
 @export var display_name : String = "" : set = _set_display_name
 @export var colour : Color = Color("#f2b544") : set = _set_colour
+@export var shared : bool = false ## no wing of its own (the atrium): powered by the spare power of any wing, see PowerGrid
 @export_tool_button("Select its rooms") var select_rooms_button : Callable = select_rooms_in_editor
 
 

@@ -13,7 +13,7 @@ signal shot_hit(shot : Dictionary, target : Node) #lobby only. The target is a p
 
 const SHOOTABLE_GROUP : StringName = &"shootable" ## solid bodies on the world mask that take damage when a shot ends on them: take_damage(damage, direction), lobby only
 signal hit_confirmed(damage : float) #on the shooter's own peer
-signal door_shot(door : FacilityDoor) #lobby only: a shot struck this shut door (nobody in the way). The game opens it
+signal door_shot(door : FacilityDoor, shooter : Node) #lobby only: a shot struck this shut door (nobody in the way), once per shot however many pellets did. The game wears it down
 signal wall_hit(at : Vector2, own_shot : bool) #a shot ended on a wall (on every peer that is told of the shot: the impact sound). own_shot: this peer's own player made it
 
 @export var world_collision_mask : int = 10 #walls and closed doors stop a shot
@@ -49,11 +49,17 @@ func fire(owner_node : Node, owner_id : int, origin : Vector2, direction : Vecto
 	var ends : PackedVector2Array = PackedVector2Array()
 	var walls : PackedByteArray = PackedByteArray()
 	var hit_damage : float = 0.0
+	var doors : Array[FacilityDoor] = []
 	for dir : Vector2 in pellet_directions(direction.normalized(), pellets, spread_degrees, hash([owner_id, tick])):
 		var result : Dictionary = _trace(owner_node, owner_id, origin, dir, tick, damage, max_range, view_lag, lobby, melee, backstab_multiplier)
 		ends.append(result["end"])
 		walls.append(1 if result["on_wall"] else 0)
 		hit_damage += result["damage"]
+		var door : FacilityDoor = result.get("door")
+		if door != null and not doors.has(door):
+			doors.append(door)
+	for door : FacilityDoor in doors:
+		door_shot.emit(door, owner_node)
 	if hit_damage > 0.0:
 		_confirm(owner_id, hit_damage) #one marker for a shot, however many pellets struck
 	if melee: #(silent: no tracer, no impact sound, and the other peers are not told, so they see no muzzle flash)
@@ -87,7 +93,7 @@ static func pellet_directions(dir : Vector2, pellets : int, spread_degrees : flo
 
 
 ## One ray of a shot: where it ends (a wall, the first player it passes through as this peer sees them, or the end of its reach) and, on the lobby, whether it hit someone
-## (the damage then goes out as shot_hit). Returns {end, on_wall, damage dealt}.
+## (the damage then goes out as shot_hit). Returns {end, on_wall, damage dealt, and on the lobby the shut door it struck, if any}.
 func _trace(owner_node : Node, owner_id : int, origin : Vector2, dir : Vector2, tick : int, damage : float, max_range : float, view_lag : int, lobby : bool, melee : bool = false, backstab_multiplier : float = 1.0) -> Dictionary:
 	var end : Vector2 = origin + dir * max_range
 	var on_wall : bool = false
@@ -108,6 +114,7 @@ func _trace(owner_node : Node, owner_id : int, origin : Vector2, dir : Vector2, 
 				end = origin + dir * distance
 				on_wall = false
 	var dealt : float = 0.0
+	var struck_door : FacilityDoor = null
 	if lobby and lag_compensator != null: #the lobby decides, against the players as the shooter saw them
 		var hit : Dictionary = lag_compensator.raycast(origin, dir, wall_distance, tick - lag_compensator.clamp_lag(view_lag), owner_node, can_hit)
 		if not hit.is_empty():
@@ -119,8 +126,8 @@ func _trace(owner_node : Node, owner_id : int, origin : Vector2, dir : Vector2, 
 			dealt = damage
 			shot_hit.emit({"damage": damage, "direction": dir, "owner_id": owner_id}, struck)
 		elif on_wall and not melee and not wall.is_empty() and wall["collider"] is FacilityDoor:
-			door_shot.emit(wall["collider"])
-	return {"end": end, "on_wall": on_wall, "damage": dealt}
+			struck_door = wall["collider"]
+	return {"end": end, "on_wall": on_wall, "damage": dealt, "door": struck_door}
 
 
 const BACKSTAB_COS : float = 0.5 ## a blow lands from behind when it travels within 60 degrees of the way the target faces

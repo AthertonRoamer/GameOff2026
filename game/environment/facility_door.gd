@@ -19,11 +19,14 @@ const LENGTH_PX : float = 44.0 #a gate is one metre long and one wall (a quarter
 @export var state : State = State.CLOSED : set = set_state
 @export var region_override : StringName = &"" ## the power region that pays to keep it shut. Empty: worked out by the map (FacilityMap.region_of_door)
 var exterior : bool = false : set = set_exterior #heavier door with hazard stripes, leads outside. The map works it out from the rooms, so it is not saved
+var wear : float = 0.0 : set = set_wear ## how far it has been shot through, 0 to 1 (FacilityControl.shoot_door). Gone when the door changes
 
 var door_index : int = -1 #its place among the Doors children, set by the map. Every peer loads the same scene, so the index names the same door everywhere
 var room_a : String = "" #the room to the north (horizontal) or west (vertical), set by the map
 var room_b : String = ""
 var problem : String = "" #set by the map when the door is not between two different rooms, shown as a warning on the node in the editor
+
+var _damage : DoorDamage #the damage bar by the gate, made the first time it is hit
 
 @onready var _sprite : Sprite2D = $Sprite
 @onready var _shape : CollisionShape2D = $Shape
@@ -62,9 +65,21 @@ func set_state(new_state : State) -> void:
 	if state == new_state and is_node_ready():
 		return
 	state = new_state
+	wear = 0.0
 	if is_node_ready():
 		_apply()
 		state_changed.emit(state)
+
+
+func set_wear(value : float) -> void:
+	wear = clampf(value, 0.0, 1.0)
+	if _damage == null:
+		if wear <= 0.0 or not is_node_ready():
+			return
+		_damage = DoorDamage.new()
+		_damage.name = "Damage"
+		add_child(_damage)
+	_damage.show_wear(wear, horizontal)
 
 
 func is_blocking() -> bool:

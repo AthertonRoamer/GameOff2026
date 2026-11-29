@@ -19,6 +19,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import make_props as P  # noqa: E402
+from furniture_details import dress  # noqa: E402
 from make_props import S, new, shape, disc, line, dot, poly, text, hazard_band, finish, cel  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -67,6 +68,7 @@ def desk(w=330, h=165, monitors=1):
         line(img, [(o + 30, o + h - 70 + k * 9), (o + 60, o + h - 68 + k * 9)], 1.1, (110, 110, 120), 150)
     disc(img, o + w - 34, o + h - 54, 11, (230, 230, 226), (150, 152, 158), bev=1.5)  # a mug
     disc(img, o + w - 34, o + h - 54, 7, (60, 40, 28), (40, 26, 18), bev=0)
+    dress(P, img, "desk", o, w, h, monitors=monitors)
     return finish(img)
 
 
@@ -82,6 +84,7 @@ def chair_office(size=108):
         shape(img, "rect", (c + sx * size * 0.4 - 5, c - 18, c + sx * size * 0.4 + 5, c + 22), (50, 56, 70), (28, 32, 42), bev=1.2, r=4)
     disc(img, c, c - 4, size * 0.34, (86, 98, 130), (44, 52, 76), bev=2.5, power=1.1)  # seat
     shape(img, "rect", (c - size * 0.36, c + size * 0.3, c + size * 0.36, c + size * 0.46), (66, 76, 104), (36, 42, 62), bev=2, r=8)  # back
+    dress(P, img, "chair_office", o, size, size)
     return finish(img)
 
 
@@ -93,6 +96,7 @@ def chair_plain(size=92):
     for x in (o + 8, o + size - 14):
         for y in (o + 6, o + size - 26):
             shape(img, "rect", (x, y, x + 6, y + 6), (60, 66, 78), (30, 34, 44), bev=0.8, r=1)
+    dress(P, img, "chair_plain", o, size, size)
     return finish(img)
 
 
@@ -103,6 +107,7 @@ def table_rect(w=352, h=176):
     shape(img, "rect", (o + 8, o + 8, o + w - 8, o + h - 8), (174, 130, 86), (140, 100, 64), ang=90, r=3, bev=1.5)
     for k in range(5):
         line(img, [(o + 20, o + 28 + k * (h - 56) / 4), (o + w - 20, o + 28 + k * (h - 56) / 4)], 1.2, (100, 70, 44), 90)
+    dress(P, img, "table_rect", o, w, h)
     return finish(img)
 
 
@@ -113,6 +118,7 @@ def table_round(size=200):
     disc(img, c, c, size / 2, (120, 86, 56), (84, 58, 36), bev=3, power=1.2)
     disc(img, c, c, size / 2 - 9, (174, 130, 86), (130, 94, 60), bev=2, power=1.1)
     disc(img, c, c, 12, (92, 100, 114), (50, 56, 68), bev=1.5)
+    dress(P, img, "table_round", o, size, size)
     return finish(img)
 
 
@@ -128,6 +134,7 @@ def couch(w=396, h=176):
         x0 = o + 46 + i * (cw + 4)
         shape(img, "rect", (x0, o + 18, x0 + cw, o + h - 52), (88, 102, 138), (54, 64, 92), ang=90, r=10, bev=3)
         dot(img, x0 + cw / 2, o + 62, 3, (36, 42, 62))  # button
+    dress(P, img, "couch", o, w, h)
     return finish(img)
 
 
@@ -144,6 +151,7 @@ def locker_bank(w=240, h=124):
         for k in range(4):  # louvres on the door's face
             line(img, [(x0 + 16, o + 3 + k * 3.2), (x0 + uw - 16, o + 3 + k * 3.2)], 1.3, (30, 36, 46), 210)
         shape(img, "rect", (x0 + uw - 22, o + 4, x0 + uw - 12, o + 13), (200, 204, 212), (110, 116, 128), bev=0.8, r=1)
+    dress(P, img, "locker_bank", o, w, h)
     return finish(img)
 
 
@@ -159,6 +167,7 @@ def vending(w=198, h=176):
     dot(img, o + w - 36, o + 11, 2.2, (110, 200, 150))
     dot(img, o + w - 24, o + 11, 2.2, (170, 170, 176))
     text(img, o + w / 2, o + h / 2 + 10, "DRINKS", 22, (170, 184, 204))
+    dress(P, img, "vending", o, w, h)
     return finish(img)
 
 
@@ -171,6 +180,7 @@ def fridge(w=176, h=165):
         shape(img, "rect", (sx - 3, o + 3, sx + 3, o + 13), (90, 96, 108), (50, 54, 64), bev=0.8, r=1)
     for k in range(6):
         line(img, [(o + 24, o + h - 24 + k * 3 - 14), (o + w - 24, o + h - 24 + k * 3 - 14)], 1.1, (110, 116, 128), 120)
+    dress(P, img, "fridge", o, w, h)
     return finish(img)
 
 
@@ -180,6 +190,7 @@ def filing_cabinet(w=112, h=132):
     shape(img, "rect", (o, o, o + w, o + h), (126, 134, 146), (82, 90, 104), ang=135, r=3, bev=3)
     shape(img, "rect", (o + 4, o + 14, o + w - 4, o + h - 4), (134, 142, 154), (108, 116, 130), ang=135, r=2, bev=1.2)
     shape(img, "rect", (o + 14, o + 4, o + w - 14, o + 10), (196, 202, 210), (120, 126, 138), bev=0.8, r=1)  # handle strip
+    dress(P, img, "filing_cabinet", o, w, h)
     return finish(img)
 
 
@@ -191,6 +202,7 @@ def electrical_cabinet(w=198, h=88):
     hazard_band(img, (o + 5, o + 4, o + w - 5, o + 12), (150, 156, 166), (24, 24, 26), 9)
     for k in range(3):
         dot(img, o + 30 + k * (w - 60) / 2, o + 40, 3.4, (34, 38, 48))
+    dress(P, img, "electrical_cabinet", o, w, h)
     return finish(img)
 
 
@@ -207,6 +219,7 @@ def workbench(w=352, h=154):
     shape(img, "rect", (o + 220, o + 30, o + 300, o + 70), (60, 66, 78), (34, 38, 48), bev=1.5, r=3)  # tool tray
     line(img, [(o + 230, o + 50), (o + 290, o + 50)], 1.2, (20, 22, 28), 160)
     shape(img, "rect", (o + w - 100, o + h - 62, o + w - 34, o + h - 24), (206, 200, 186), (170, 164, 150), bev=1, r=1, rot=8)  # plans
+    dress(P, img, "workbench", o, w, h)
     return finish(img)
 
 
@@ -218,6 +231,7 @@ def bench(w=308, h=88):
         shape(img, "rect", (o + 4, o + 6 + k * (h - 12) / 3, o + w - 4, o + 6 + (k + 1) * (h - 12) / 3 - 3), (170, 128, 84), (126, 90, 58), ang=90, r=2, bev=2)
     for x in (o + 14, o + w - 22):
         shape(img, "rect", (x, o, x + 8, o + h), (70, 78, 94), (38, 44, 58), bev=1.5, r=1)
+    dress(P, img, "bench", o, w, h)
     return finish(img)
 
 
@@ -228,6 +242,7 @@ def bin_round(size=88):
     disc(img, c, c, size / 2, (112, 120, 134), (56, 62, 76), bev=3, power=1.2)
     disc(img, c, c, size / 2 - 8, (92, 100, 114), (66, 72, 86), bev=2, power=1.0)
     disc(img, c, c, 10, (40, 44, 54), (22, 24, 30), bev=1)
+    dress(P, img, "bin_round", o, size, size)
     return finish(img)
 
 
@@ -244,6 +259,7 @@ def plant(size=104):
         mid2 = (c + math.cos(ang - 0.35) * size * 0.28, c + math.sin(ang - 0.35) * size * 0.28)
         poly(img, [(c, c), mid, tip, mid2], fill=greens[k % 2] + (255,), outline=(36, 54, 34, 255), width=1.4)
     disc(img, c, c, 8, (126, 154, 100), (70, 96, 60), bev=1)
+    dress(P, img, "plant", o, size, size)
     return finish(img)
 
 
@@ -265,6 +281,7 @@ def generator_unit(w=330, h=242):
     shape(img, "rect", (o + 14, o + 8, o + w - 14, o + 24), (44, 50, 60), (26, 30, 38), bev=1.5, r=2)  # control strip
     for k in range(4):
         dot(img, o + 34 + k * 26, o + 16, 3, (110, 190, 150) if k == 0 else (170, 172, 178))
+    dress(P, img, "generator_unit", o, w, h)
     return finish(img)
 
 
@@ -281,6 +298,7 @@ def safe_box(size=154):
         line(img, [(c + math.cos(a) * 20, c + 6 + math.sin(a) * 20), (c + math.cos(a) * 25, c + 6 + math.sin(a) * 25)], 1.4, (190, 196, 206))
     line(img, [(c - 14, c + 6), (c + 14, c + 6)], 5, (176, 182, 194))
     shape(img, "rect", (o + size - 32, o + 8, o + size - 14, o + 18), (180, 186, 198), (100, 106, 118), bev=1, r=1)
+    dress(P, img, "safe_box", o, size, size)
     return finish(img)
 
 
@@ -297,6 +315,7 @@ def counter(w=396, h=132, sink=False):
     else:
         for k in range(3):
             shape(img, "rect", (o + 30 + k * (w - 60) / 3, o + 26, o + 30 + (k + 0.82) * (w - 60) / 3, o + h - 22), (186, 188, 192), (160, 164, 170), bev=1, r=3)
+    dress(P, img, "counter", o, w, h, sink=sink)
     return finish(img)
 
 
@@ -309,6 +328,7 @@ def bed(w=198, h=440):
     shape(img, "rect", (o + 10, o + 150, o + w - 10, o + h - 8), *FABRIC_OLIVE, ang=90, r=8, bev=3)  # blanket
     line(img, [(o + 12, o + 166), (o + w - 12, o + 166)], 2.4, (44, 52, 34), 200)  # the fold
     line(img, [(o + 12, o + 169), (o + w - 12, o + 169)], 1.4, (150, 162, 120), 160)
+    dress(P, img, "bed", o, w, h)
     return finish(img)
 
 
@@ -322,6 +342,7 @@ def server_rack(w=132, h=220):
         line(img, [(o + 18, o + 38 + k * 26), (o + w - 18, o + 38 + k * 26)], 1.2, (110, 118, 134), 120)
     for k in range(5):
         dot(img, o + 18 + k * 24, o + 9, 3, (110, 200, 150) if k % 2 == 0 else (90, 150, 168))
+    dress(P, img, "server_rack", o, w, h)
     return finish(img)
 
 
@@ -333,6 +354,7 @@ def table_conference(w=660, h=264):
     shape(img, "rect", (o + 60, o + h / 2 - 22, o + w - 60, o + h / 2 + 22), (126, 90, 58), (100, 70, 44), ang=90, r=8, bev=1.5)
     for x in (o + w * 0.35, o + w * 0.65):
         shape(img, "rect", (x - 16, o + h / 2 - 8, x + 16, o + h / 2 + 8), (40, 44, 54), (22, 24, 30), bev=1, r=3)
+    dress(P, img, "table_conference", o, w, h)
     return finish(img)
 
 

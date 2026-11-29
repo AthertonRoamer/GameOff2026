@@ -5,6 +5,9 @@ extends Node2D
 ##FacilityTileSet.GADGET_LAYER, which only instant shots test: it stops nobody walking and no line of sight), in the shootable group: the shot breaks it.
 
 const RADIUS : float = 7.0
+const ART : Texture2D = preload("res://game/items/coms_hacker/coms_hacker_world.png") #drawn by tools/art/make_gear.py
+const ART_SCALE : float = 0.21
+const LAMP_AT : Vector2 = Vector2(3.4, 6.1) #where the picture has its lamp, in world pixels from the middle
 
 var pickup : Pickup
 var listening : bool = false
@@ -12,6 +15,7 @@ var body : ComsHackerBody
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	body = ComsHackerBody.new()
 	body.name = "Body"
 	body.collision_layer = FacilityTileSet.GADGET_LAYER
@@ -39,11 +43,8 @@ func struck() -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(-8.0, -6.0, 16.0, 12.0), Color("#2a3340"))
-	draw_rect(Rect2(-8.0, -6.0, 16.0, 12.0), Color("#5b6b7d"), false, 1.0)
-	draw_line(Vector2(4.0, -6.0), Vector2(8.0, -15.0), Color("#8a98a8"), 1.5)
-	for i in 3: #grille
-		draw_line(Vector2(-5.0, -2.5 + i * 2.5), Vector2(1.0, -2.5 + i * 2.5), Color("#4a5866"), 1.0)
+	var art_size : Vector2 = ART.get_size() * ART_SCALE
+	draw_texture_rect(ART, Rect2(-art_size / 2.0, art_size), false) #(its soft shadow is in the picture)
 	if listening and (Time.get_ticks_msec() / 450) % 2 == 0:
-		draw_circle(Vector2(5.0, 2.0), 2.2, Color("#ff3b3b"))
-		draw_circle(Vector2(5.0, 2.0), 4.5, Color(1.0, 0.23, 0.23, 0.25))
+		draw_circle(LAMP_AT, 1.6, Color("#ff3b3b"))
+		draw_circle(LAMP_AT, 3.8, Color(1.0, 0.23, 0.23, 0.3))

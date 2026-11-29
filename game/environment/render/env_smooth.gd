@@ -1,10 +1,11 @@
 class_name EnvSmooth
 extends RefCounted
 
-##The smooth environment pieces: a plain floor, smooth rounded walls and gates, and soft shadows on the floor beside the walls.
+##The smooth environment pieces: a worn concrete floor, rounded panelled walls, gates, and soft shadows on the floor beside the walls.
 ##Every piece is a height map seen from straight above (a top-down 3D picture), shaded with the character renderer's light direction (up and to the
 ##left of the picture) but with a smooth ramp instead of three hard bands: flat tops get the base colour, edges that turn towards the light get lighter,
-##edges that turn away get darker. Walls and gates get the characters' 1 px ink outline. Nothing here has any surface detail.
+##edges that turn away get darker. Walls and gates get the characters' 1 px ink outline. The floor and the walls carry a little surface detail, kept faint:
+##it should be felt more than seen, and never compete with what stands on it.
 ##Resolution is 176 px per metre, like the cel character sheets, so one 0.25 m cell is 44 px.
 
 const PPM : float = 176.0
@@ -13,6 +14,11 @@ const CELL_PX : int = 44
 const INK : float = 1.0 / 176.0 #one pixel in metres
 const WALL_HEIGHT : float = 0.5
 const WALL_FILLET : float = 0.05 #how far in from the edge the rounding reaches, metres
+const WALL_GROOVE : float = 0.072 #how far in from a wall's open edge the line round its top panel is cut, metres
+const WALL_JOINT_EVERY : int = 4 #every this many cells along a straight wall (1 m), two panels meet: a seam with a bolt each side (the second block of the wall atlas)
+const FLOOR_CELLS : int = 16 #the floor picture is this many cells square (4 m), and repeats: the map gives each cell its own piece of it (FacilityTileSet.floor_atlas)
+const SLAB_CELLS : int = 8 #the floor is poured in slabs this many cells square (2 m)
+const DETAIL_SEED : int = 7131
 const LIGHT : Vector3 = Vector3(-0.42, 0.80, -0.42) #x right, y up, z towards the bottom of the picture: the sprite kit's light
 const NEIGHBOURS : Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, -1), Vector2i(1, 0), Vector2i(1, 1),
 	Vector2i(0, 1), Vector2i(-1, 1), Vector2i(-1, 0), Vector2i(-1, -1)] #N, NE, E, SE, S, SW, W, NW: the bit order of the wall masks
@@ -37,16 +43,88 @@ const AO_REACH : float = 0.12 #the soft darkening where floor meets wall
 const AO_STRENGTH : float = 0.5
 
 
-static func floor_tile() -> Image:
-	var image : Image = Image.create(CELL_PX, CELL_PX, false, Image.FORMAT_RGBA8)
-	image.fill(FLOOR_COLOR)
+##The floor: FLOOR_CELLS cells square of worn concrete that repeats without a seam at its edges. Soft mottling and fine grit, slabs SLAB_CELLS across with
+##the gap between them (a dark line, the next slab's lip catching the light) and each a shade of its own, a few hairline cracks and old stains.
+static func floor_sheet() -> Image:
+	var side : int = CELL_PX * FLOOR_CELLS
+	var slab : int = CELL_PX * SLAB_CELLS
+	var image : Image = Image.create(side, side, false, Image.FORMAT_RGBA8)
+	var broad : Image = _noise(side, 7, DETAIL_SEED)
+	var fine : Image = _noise(side, 28, DETAIL_SEED + 1)
+	var grit : Image = _noise(side, 176, DETAIL_SEED + 2)
+	var rng : RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = DETAIL_SEED
+	var tones : Array[float] = []
+	for i in (side / slab) * (side / slab):
+		tones.append(rng.randf_range(-0.035, 0.035))
+	for y in side:
+		for x in side:
+			var tone : float = 1.0 + (broad.get_pixel(x, y).r - 0.5) * 0.13 + (fine.get_pixel(x, y).r - 0.5) * 0.09 + (grit.get_pixel(x, y).r - 0.5) * 0.08
+			tone += tones[(y / slab) * (side / slab) + x / slab]
+			var gap : int = mini(x % slab, y % slab) #pixels past the top or left edge of this slab
+			if gap < 3:
+				tone *= 0.66
+			elif gap < 5:
+				tone *= 1.13
+			image.set_pixel(x, y, Color(FLOOR_COLOR.r * tone, FLOOR_COLOR.g * tone, FLOOR_COLOR.b * tone))
+	for i in 520: #grit and chips: single pale and dark flecks
+		_blot(image, Vector2(rng.randf() * side, rng.randf() * side), rng.randf_range(0.8, 2.2), 1.28 if rng.randf() < 0.4 else 0.68, 0.7)
+	for i in 4: #old stains, barely there and soft at the edge (anything plainer shows up as a pattern when the floor repeats)
+		var middle : Vector2 = Vector2(rng.randf() * side, rng.randf() * side)
+		for j in 7:
+			_blot(image, middle + Vector2(rng.randf_range(-34, 34), rng.randf_range(-26, 26)), rng.randf_range(14, 36), 0.94, 0.4)
+	for i in 6: #hairline cracks: a wandering line that thins away
+		var at : Vector2 = Vector2(rng.randf() * side, rng.randf() * side)
+		var way : float = rng.randf() * TAU
+		var steps : int = rng.randi_range(50, 150)
+		for step in steps:
+			way += rng.randf_range(-0.32, 0.32)
+			at += Vector2.from_angle(way) * 1.3
+			var fade : float = 1.0 - float(step) / steps
+			_blot(image, at, 1.2, 0.62, 0.8 * fade + 0.1)
+			_blot(image, at + Vector2(1.2, 1.4), 1.0, 1.16, 0.5 * fade)
+	for sy in side / slab: #a sunk anchor bolt in from each slab's corners
+		for sx in side / slab:
+			for corner : Vector2 in [Vector2(20, 20), Vector2(slab - 18, 20), Vector2(20, slab - 18), Vector2(slab - 18, slab - 18)]:
+				var bolt : Vector2 = Vector2(sx * slab, sy * slab) + corner
+				_blot(image, bolt, 4.5, 0.66, 0.85)
+				_blot(image, bolt - Vector2(0.8, 0.8), 2.2, 1.3, 0.75)
 	return image
 
 
-##One wall cell, mask says which of its 8 neighbours are wall (N, NE, E, SE, S, SW, W, NW). Open edges get the ink outline and a rounded edge.
-static func wall_tile(mask : int) -> Image:
+##Noise that repeats without a seam over a side x side picture, with about `waves` bumps across it, as grey 0 to 1.
+static func _noise(side : int, waves : int, noise_seed : int) -> Image:
+	var noise : FastNoiseLite = FastNoiseLite.new()
+	noise.seed = noise_seed
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	noise.frequency = float(waves) / side
+	noise.fractal_octaves = 3
+	return noise.get_seamless_image(side, side, false, false, 0.15)
+
+
+##A round soft-edged spot that makes what is under it brighter or darker (`gain`), wrapping round the picture's edges so the repeat has no seam.
+static func _blot(image : Image, at : Vector2, radius : float, gain : float, strength : float) -> void:
+	var side : int = image.get_width()
+	for y in range(floori(at.y - radius), ceili(at.y + radius) + 1):
+		for x in range(floori(at.x - radius), ceili(at.x + radius) + 1):
+			var cover : float = clampf((radius - at.distance_to(Vector2(x, y))) / maxf(radius * 0.5, 1.0), 0.0, 1.0)
+			if cover <= 0.0:
+				continue
+			var px : int = posmod(x, side)
+			var py : int = posmod(y, side)
+			var colour : Color = image.get_pixel(px, py)
+			var k : float = lerpf(1.0, gain, cover * strength)
+			image.set_pixel(px, py, Color(colour.r * k, colour.g * k, colour.b * k, colour.a))
+
+##One wall cell, mask says which of its 8 neighbours are wall (N, NE, E, SE, S, SW, W, NW). Open edges get the ink outline and a rounded edge. A line is
+##cut round the top a little in from the open edges, and the metal has a faint grain. `joint` (a straight stretch only): two panels meet in the middle of
+##the cell, with a bolt each side of the seam.
+static func wall_tile(mask : int, joint : bool = false) -> Image:
 	var image : Image = Image.create(CELL_PX, CELL_PX, false, Image.FORMAT_RGBA8)
 	var e : float = 0.5 / PPM
+	var grain : Image = _noise(CELL_PX, 6, DETAIL_SEED + 3)
+	var along : bool = (mask & 4) != 0 and (mask & 64) != 0 and ((mask & 1) == 0 or (mask & 16) == 0) #wall to the east and west: it runs across
+	var down : bool = (mask & 1) != 0 and (mask & 16) != 0 and ((mask & 4) == 0 or (mask & 64) == 0)
 	for py in CELL_PX:
 		for px in CELL_PX:
 			var p : Vector2 = Vector2((px + 0.5) / PPM - CELL / 2.0, (py + 0.5) / PPM - CELL / 2.0)
@@ -54,10 +132,28 @@ static func wall_tile(mask : int) -> Image:
 			var normal : Vector3 = _normal(_wall_height(_distance_to_open(p - Vector2(e, 0), mask)), _wall_height(_distance_to_open(p + Vector2(e, 0), mask)),
 				_wall_height(_distance_to_open(p - Vector2(0, e), mask)), _wall_height(_distance_to_open(p + Vector2(0, e), mask)), e)
 			var surface : Color = shade(WALL_COLOR, normal)
+			var tone : float = 1.0 + (grain.get_pixel(px, py).r - 0.5) * 0.11
+			var cut : float = (d - WALL_GROOVE) * PPM #pixels past the groove, towards the middle of the wall
+			if d < CELL / 2.0 + 0.001:
+				if absf(cut) < 1.0:
+					tone *= 0.68
+				elif cut >= 1.0 and cut < 2.4:
+					tone *= 1.2
+			if joint and (along or down):
+				var seam : float = (p.x if along else p.y) * PPM #pixels from the joint, along the wall
+				if absf(seam) < 1.1 and d > INK * 2.0:
+					tone *= 0.55
+				elif seam >= 1.1 and seam < 2.6 and d > INK * 2.0:
+					tone *= 1.22
+				for side : float in [-8.0, 9.0]: #the bolts, on the wall's middle line
+					var bolt : Vector2 = Vector2(side, 0.0) if along else Vector2(0.0, side)
+					var from : float = (p * PPM - bolt).length()
+					if from < 3.4:
+						tone = 0.6 if from > 2.2 else (1.75 if (p * PPM - bolt).dot(Vector2(-1, -1)) > 0.0 else 1.25)
+			surface = Color(surface.r * tone, surface.g * tone, surface.b * tone)
 			var ink : float = clampf((INK - d) * PPM + 0.5, 0.0, 1.0)
 			image.set_pixel(px, py, surface.lerp(INK_COLOR, ink))
 	return image
-
 
 ##Soft shadow for one floor cell, mask says which of its 8 neighbours are wall. A transparent black picture: darker where the floor meets a wall
 ##(soft occlusion) and in the shadow a wall throws towards the bottom right, away from the light.

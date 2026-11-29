@@ -601,6 +601,7 @@ offset_bottom = 369.0
 mouse_filter = 2
 script = ExtResource("11_region")
 display_name = "Core"
+shared = true
 colour = Color(0.3349341, 0.8596059, 0.738121, 1)
 
 [node name="east" type="Control" parent="Regions" unique_id=1855467662]
@@ -1697,12 +1698,6 @@ position = Vector2(115, 520)
 light_mask = 4
 texture_filter = 4
 position = Vector2(1633, 520)
-
-[node name="MainGenerator" parent="Props" unique_id=2109122632 instance=ExtResource("12_generator")]
-light_mask = 4
-texture_filter = 4
-position = Vector2(760, 700)
-scope = 1
 
 [node name="MainGenerator2" parent="Props" unique_id=1017306230 instance=ExtResource("12_generator")]
 light_mask = 4

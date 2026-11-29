@@ -2,16 +2,17 @@ class_name PowerGrid
 extends Node
 
 ##The facility's power, owned by the lobby. Power is a flow, in points per second:
-##  - Supply. Each running generator gives its output either to its region (the region of the room it stands in) or, if it is a whole-map
-##    generator, to the shared pool that every region draws on.
+##  - Supply. Each running generator gives its output to its region (the wing of the room it stands in), and to nowhere else.
 ##    A portable generator (the technician's, PortableGeneratorItem) put down on the floor gives its output to the region it lies in, until it is picked up.
 ##  - Load. Everything that is on takes its cost while it is on (PowerSettings: a closed door, a light, a camera, a turret). A light or a camera
 ##    is paid for by the region of its room, a turret by the region of the room it stands in (see TurretSystem).
-##  - A region first uses its own generators; what it needs beyond them it takes from the pool. So the power still free for a region is what its own
-##    generators have left plus what the pool has left: available(region). Something can be switched on only if its cost fits in that (can_afford).
-##  - When supply drops (a generator shot down), the lobby switches things off until what is left fits again: first the category that comes first
-##    in PowerSettings.shed_order, and within it the thing that was switched on last, only in the regions that are short.
-##  - A room in no region (region "") has no generators of its own: it runs on the pool alone.
+##  - A wing runs on its own supply alone: with its generator down nothing in it can be switched on, and what was on goes off. No wing helps another.
+##  - A shared region (FacilityRegion.shared: the atrium) needs no generator of its own: what it uses comes out of the spare power of any wing, and of
+##    several together. So it can be powered from whichever wings are running. A room in no region ("") is shared too.
+##  - Something can be switched on only if its cost fits in what is free for its region: available(region), checked by can_afford. A wing keeps free no
+##    more than the other wings can still cover for the shared regions, so it never takes back power the atrium is using without somewhere else to get it.
+##  - When supply drops (a generator shot down), the lobby switches things off until what is left fits again: first in each wing that is short, then in
+##    the shared regions. First the category that comes first in PowerSettings.shed_order, and within it the thing that was switched on last.
 ##
 ##Every peer works out the same numbers itself, from the doors (FacilityControl already keeps them the same everywhere) and the generators' states,
 ##which only the lobby changes and which it sends to every peer when they change. Starting or repairing a generator: the player holds E on it
@@ -20,6 +21,7 @@ extends Node
 ##Offline (the playground, tests) the local peer is the lobby, so the same path runs with no network.
 
 signal changed #the supply or the load changed somewhere: numbers shown on screen should be read again
+signal region_power_changed(region : String, powered : bool) ## on every peer: a wing got its first power, or lost the last of it (shared regions are not wings)
 signal generator_switched(key : String, at : Vector2, running : bool, announce : bool) ## a generator (or a portable one) began or stopped running, on every peer. announce: it was just started (its engine is heard starting up), not running from the start
 signal generator_worked(key : String, at : Vector2, work : int) ## on every peer: someone began holding E on a generator to start it (Work.CRANK: its starter is heard grinding) or to repair it (Work.REPAIR), or stopped (Work.NONE)
 
@@ -43,7 +45,8 @@ var portables : Dictionary = {} ## key -> {region, output, at}: the portable gen
 var _loads : Dictionary = {} #key (String) -> {category, region, order}. A door's key is "door:<index>"
 var _order : int = 0 #counts switch-ons, so the last one switched on goes first
 var _local : Dictionary = {} #region -> its running region generators' output
-var _pool : float = 0.0 #the running whole-map generators' output
+var _powered : Dictionary = {} #wing -> true while it has any supply, as last counted (empty until the first count)
+var _powered_counted : bool = false
 var _load : Dictionary = {} #region -> what its loads take
 var _holds : Dictionary = {} #lobby: peer id -> {index, since (msec)}: who is holding E on which generator
 var _work : Dictionary = {} #every peer: generator index -> Work, while someone holds E to start or repair it (it is heard)
@@ -57,6 +60,8 @@ var _lights_watched : FacilityControl = null #the control whose light_changed is
 ##that are shut. Call once the map is built.
 func build() -> void:
 	generators.clear()
+	_built = false
+	_powered_counted = false
 	if facility == null:
 		return
 	for node : Node in _descendants(facility.props_node):
@@ -102,41 +107,59 @@ func local_supply(region : String) -> float:
 	return _local.get(region, 0.0)
 
 
-##Whole-map generators' output now.
-func pool_supply() -> float:
-	return _pool
-
-
 func load_of(region : String) -> float:
 	return _load.get(region, 0.0)
 
 
-##What a region takes from the pool: what it uses beyond its own generators.
-func pool_draw(region : String) -> float:
-	return maxf(0.0, load_of(region) - local_supply(region))
+##Is this region powered out of the wings' spare power (the atrium, and rooms in no region)?
+func is_shared(region : String) -> bool:
+	return region == "" or (facility != null and facility.regions.has(region) and facility.regions[region].get("shared", false))
 
 
-##What is left in the pool after every region has taken what it needs from it (below zero while power is short).
-func pool_free() -> float:
-	var drawn : float = 0.0
+##A wing's own power not in use by its own things (0 for a shared region).
+func spare_of(region : String) -> float:
+	return 0.0 if is_shared(region) else maxf(0.0, local_supply(region) - load_of(region))
+
+
+##What the shared regions take from the wings: what they use beyond any generator lying in them (a portable one).
+func borrowed(region : String) -> float:
+	return maxf(0.0, load_of(region) - local_supply(region)) if is_shared(region) else 0.0
+
+
+##The wings' spare power left after the shared regions have taken what they need (below zero while power is short).
+func shared_free() -> float:
+	var free : float = 0.0
+	for region : String in _local:
+		free += spare_of(region)
 	for region : String in _load:
-		drawn += pool_draw(region)
-	return _pool - drawn
+		free -= borrowed(region)
+	return free
 
 
-##The power still free for something new in this region: what its own generators have left, plus what the pool has left.
+##The power still free for something new in this region.
 func available(region : String) -> float:
-	return maxf(0.0, local_supply(region) - load_of(region)) + maxf(0.0, pool_free())
+	if is_shared(region):
+		return maxf(0.0, local_supply(region) - load_of(region)) + maxf(0.0, shared_free())
+	return maxf(0.0, minf(spare_of(region), shared_free()))
 
 
-##The most this region could have: its own generators and the whole pool.
+##The most this region could have: a wing its own generators, a shared region its own and every wing's.
 func capacity(region : String) -> float:
-	return local_supply(region) + _pool
+	var most : float = local_supply(region)
+	if is_shared(region):
+		for other : String in _local:
+			if not is_shared(other):
+				most += local_supply(other)
+	return most
+
+
+##Has this wing any power at all?
+func is_powered(region : String) -> bool:
+	return local_supply(region) > 0.0
 
 
 func can_afford(region : String, cost : float) -> bool:
 	return cost <= available(region) + 0.0001
-
 
 func cost_of(category : PowerSettings.Category) -> float:
 	return settings.cost_of(category)
@@ -457,11 +480,8 @@ func _recount() -> void:
 	if not _built:
 		return
 	_local.clear()
-	_pool = 0.0
 	for generator in generators:
-		if generator.scope == Generator.Scope.WHOLE_MAP:
-			_pool += generator.supply()
-		elif generator.region != "":
+		if generator.region != "":
 			_local[generator.region] = _local.get(generator.region, 0.0) + generator.supply()
 	for key : String in portables:
 		var portable : Dictionary = portables[key]
@@ -473,30 +493,52 @@ func _recount() -> void:
 	if _active and _is_lobby():
 		_shed()
 	changed.emit()
+	_report_power()
 
 
-##Lobby: while the regions need more from the pool than it has, switches off the load that goes first (shed_order, then the last switched on) among
-##the regions drawing on the pool. A region that its own generators cover is never touched.
+##Says which wings got power or lost it since the last count. The first count (the match's start) says nothing.
+func _report_power() -> void:
+	if facility == null:
+		return
+	for region : String in facility.regions:
+		if is_shared(region):
+			continue
+		var powered : bool = is_powered(region)
+		var before : bool = _powered.get(region, false)
+		_powered[region] = powered
+		if _powered_counted and _active and powered != before:
+			region_power_changed.emit(region, powered)
+	_powered_counted = true
+
+
+##Lobby: switches things off until what is left fits. First every wing that uses more than it makes (a wing with its generator down loses everything),
+##then, while the shared regions need more than the wings can spare, their things. Each time the load that goes first (shed_order, then the last switched on).
 func _shed() -> void:
 	var guard : int = _loads.size()
-	while pool_free() < -0.0001 and guard > 0:
+	while guard > 0:
 		guard -= 1
-		var victim : String = ""
-		var best_rank : int = 0
-		var best_order : int = 0
-		for key : String in _loads:
-			var entry : Dictionary = _loads[key]
-			if pool_draw(entry["region"]) <= 0.0:
-				continue
-			var rank : int = settings.shed_rank(entry["category"])
-			if victim == "" or rank < best_rank or (rank == best_rank and int(entry["order"]) > best_order):
-				victim = key
-				best_rank = rank
-				best_order = entry["order"]
+		var victim : String = _next_to_shed(func(region : String) -> bool: return not is_shared(region) and load_of(region) > local_supply(region) + 0.0001)
+		if victim == "" and shared_free() < -0.0001:
+			victim = _next_to_shed(func(region : String) -> bool: return borrowed(region) > 0.0)
 		if victim == "":
 			return
 		_switch_off(victim)
 
+
+func _next_to_shed(short : Callable) -> String:
+	var victim : String = ""
+	var best_rank : int = 0
+	var best_order : int = 0
+	for key : String in _loads:
+		var entry : Dictionary = _loads[key]
+		if not short.call(entry["region"]):
+			continue
+		var rank : int = settings.shed_rank(entry["category"])
+		if victim == "" or rank < best_rank or (rank == best_rank and int(entry["order"]) > best_order):
+			victim = key
+			best_rank = rank
+			best_order = entry["order"]
+	return victim
 
 func _switch_off(key : String) -> void:
 	var entry : Dictionary = _loads[key]

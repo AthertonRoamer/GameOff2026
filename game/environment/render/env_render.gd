@@ -1,6 +1,6 @@
 extends Node
 
-##Writes the environment images: a plain floor, smooth walls, soft floor shadows and the gates. They are computed by EnvSmooth (height maps seen from
+##Writes the environment images: the concrete floor, the panelled walls, soft floor shadows and the gates. They are computed by EnvSmooth (height maps seen from
 ##above, 176 px per metre like the cel character sheets), so no window or 3D renderer is needed.
 ##Run from the repository root:
 ##  godot --headless --path . res://game/environment/render/env_render.tscn -- [--only=floors,walls,shadows,doors] [--out=res://game/environment/art/]
@@ -27,11 +27,12 @@ func _wanted(group : String) -> bool:
 func _run() -> void:
 	var cell : int = EnvSmooth.CELL_PX
 	if _wanted("floors"):
-		_save(EnvSmooth.floor_tile(), "floors.png")
-	if _wanted("walls"): #atlas column = mask % 16, row = mask / 16
-		var atlas : Image = Image.create(cell * 16, cell * 16, false, Image.FORMAT_RGBA8)
-		for mask in 256:
-			atlas.blit_rect(EnvSmooth.wall_tile(mask), Rect2i(0, 0, cell, cell), Vector2i((mask % 16) * cell, (mask / 16) * cell))
+		_save(EnvSmooth.floor_sheet(), "floors.png")
+	if _wanted("walls"): #atlas column = mask % 16, row = mask / 16; the 16 rows under those are the same walls with a panel joint
+		var atlas : Image = Image.create(cell * 16, cell * 32, false, Image.FORMAT_RGBA8)
+		for joint in 2:
+			for mask in 256:
+				atlas.blit_rect(EnvSmooth.wall_tile(mask, joint == 1), Rect2i(0, 0, cell, cell), Vector2i((mask % 16) * cell, (mask / 16 + joint * 16) * cell))
 		_save(atlas, "walls.png")
 	if _wanted("shadows"):
 		var atlas : Image = Image.create(cell * 16, cell * 16, false, Image.FORMAT_RGBA8)

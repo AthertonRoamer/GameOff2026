@@ -263,6 +263,17 @@ func _on_message(channel : int, sender : String, text : String, is_own : bool) -
 	_ding_player.play()
 
 
+## A facility alert: something the whole match is told (a wing's power, the intruder arriving). It goes into every channel's log, with a ding. Each peer
+## makes its own from what it already knows, so nothing is sent for it.
+func alert(text : String, colour : Color) -> void:
+	if _channels.is_empty():
+		return
+	for channel : int in _channels:
+		_add_line(channel, "[color=#%s]>> %s[/color]" % [colour.to_html(false), ChatRules.escape_bbcode(text)])
+	wake()
+	_ding_player.play()
+
+
 ## The message ding on its own (a ping arrived).
 func chime() -> void:
 	_ding_player.play()

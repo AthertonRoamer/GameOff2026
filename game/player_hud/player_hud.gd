@@ -58,6 +58,7 @@ func _ready() -> void:
 		panel.add_theme_stylebox_override("panel", _normal_style)
 		_slot_panels.append(panel)
 		_slot_icons.append(panel.get_node("Icon"))
+		_slot_icons.back().texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS #(the detailed icons are drawn much bigger than the slot)
 		_slot_counts.append(panel.get_node("Count"))
 	_stamina_fill = stamina_bar.get_theme_stylebox("fill").duplicate()
 	stamina_bar.add_theme_stylebox_override("fill", _stamina_fill)

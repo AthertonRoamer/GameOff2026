@@ -25,6 +25,6 @@ func icon_label(world : Vector2) -> String:
 		if (tags[id] as Rect2).has_point(world):
 			var zone : String = String(facility().regions[id]["name"])
 			if source.show_power and source.grid != null:
-				return "%s power zone: %d of %d pts/s free (its generators power its rooms' doors, lights, cameras and turrets)" % [zone, floori(source.grid.available(id)), roundi(source.grid.capacity(id))]
-			return "%s power zone: its rooms share its generators" % zone
+				return "%s power zone: %d of %d pts/s free" % [zone, floori(source.grid.available(id)), roundi(source.grid.capacity(id))]
+			return "%s power zone: %s" % [zone, "powered by any wing" if source.grid != null and source.grid.is_shared(String(facility().regions.keys().filter(func(id : String) -> bool: return facility().regions[id]["name"] == zone)[0])) else "runs on its own generator"]
 	return ""

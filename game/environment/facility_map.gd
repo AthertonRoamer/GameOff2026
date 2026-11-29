@@ -516,13 +516,13 @@ func paint_chunk(chunk : Vector2i) -> void:
 			var edge_row : bool = y == whole.position.y or y == whole.end.y - 1
 			for x in range(part.position.x, part.end.x):
 				var cell : Vector2i = Vector2i(x, y)
-				floors.set_cell(cell, FacilityTileSet.SOURCE_FLOORS, Vector2i.ZERO)
+				floors.set_cell(cell, FacilityTileSet.SOURCE_FLOORS, FacilityTileSet.floor_atlas(cell))
 				if edge_row or x == whole.position.x or x == whole.end.x - 1: #(only the floor along a room's edge has a wall next to it)
 					var mask : int = FacilityTileSet.neighbour_mask(cell, wall_cells)
 					if mask != 0:
 						shadows.set_cell(cell, FacilityTileSet.SOURCE_SHADOWS, FacilityTileSet.mask_to_atlas(mask))
 	for cell : Vector2i in _wall_chunks.get(chunk, []):
-		walls.set_cell(cell, FacilityTileSet.SOURCE_WALLS, FacilityTileSet.mask_to_atlas(FacilityTileSet.neighbour_mask(cell, wall_cells)))
+		walls.set_cell(cell, FacilityTileSet.SOURCE_WALLS, FacilityTileSet.wall_atlas(cell, FacilityTileSet.neighbour_mask(cell, wall_cells)))
 
 
 ##Erases one chunk's tiles again.
@@ -662,7 +662,7 @@ func _collect_regions() -> void:
 	for child : Node in regions_node.get_children():
 		if child is FacilityRegion:
 			var region : FacilityRegion = child
-			regions[String(region.name)] = {"name": region.label(), "colour": region.colour, "rooms": [] as Array[String], "centre": Vector2.ZERO}
+			regions[String(region.name)] = {"name": region.label(), "colour": region.colour, "shared": region.shared, "rooms": [] as Array[String], "centre": Vector2.ZERO}
 	var biggest : Dictionary = {} #region id -> the area of its biggest room so far
 	for id : String in rooms:
 		var region_id : String = rooms[id]["region"]

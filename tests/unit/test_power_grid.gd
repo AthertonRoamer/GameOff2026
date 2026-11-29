@@ -1,6 +1,6 @@
 extends Node
 
-# Offline test of the power system (game/power): regions on the map, generators, what a door costs, the shared pool, switching things off in
+# Offline test of the power system (game/power): regions on the map, generators, what a door costs, wings running on their own, the shared region, switching things off in
 # PowerSettings.shed_order when power runs short, repairing a generator, and FacilityControl refusing a door there is no power for.
 # Run as a scene so the project autoloads exist:
 #   Godot_console.exe --headless --path . res://tests/unit/test_power_grid.tscn
@@ -44,58 +44,72 @@ func _ready() -> void:
 	add_child(grid)
 	grid.build()
 	var west_gen : Generator = _generator(grid, "WestGenerator")
-	var main_gen : Generator = _generator(grid, "MainGenerator")
+	var east_gen : Generator = _generator(grid, "EastGenerator")
+	var main_gen : Generator = _generator(grid, "MainGenerator2") #the central region's
 	var placed : int = map.props_node.find_children("*", "StaticBody2D", true, false).filter(func(n : Node) -> bool: return n is Generator).size()
-	check(grid.generators.size() == placed and placed >= 3, "the grid finds every generator on the map (%d of %d)" % [grid.generators.size(), placed])
-	check(west_gen != null and west_gen.region == "west" and west_gen.scope == Generator.Scope.REGION, "the west generator powers the west wing")
-	check(main_gen != null and main_gen.scope == Generator.Scope.WHOLE_MAP, "the main generator powers the whole map")
+	check(grid.generators.size() == placed and placed == 3, "the grid finds every generator on the map (%d of %d)" % [grid.generators.size(), placed])
+	check(west_gen != null and west_gen.region == "west" and east_gen.region == "east" and main_gen.region == "central", "each generator powers the wing it stands in")
+	check(grid.is_shared("core") and not grid.is_shared("west") and grid.is_shared(""), "the core is shared, the wings are not")
 	for generator : Generator in grid.generators:
 		check(generator.state == Generator.State.OFF and generator.health == generator.max_health(), "%s starts off, at full health" % generator.name)
-	check(grid.available("west") == 0.0 and not grid.can_afford("west", grid.door_cost()), "with nothing running there is no power for a door")
+	check(grid.available("west") == 0.0 and grid.available("core") == 0.0 and not grid.can_afford("west", grid.door_cost()), "with nothing running there is no power for a door")
+	var announced : Array = []
+	grid.region_power_changed.connect(func(region : String, powered : bool) -> void: announced.append([region, powered]))
 
-	#a region generator powers its own region only
+	#a generator powers its own wing, and lends what is spare to the shared region
 	grid.set_generator(west_gen, Generator.State.RUNNING)
 	var west_out : float = west_gen.output()
-	check(is_equal_approx(grid.available("west"), west_out) and grid.available("core") == 0.0, "the west generator gives the west wing %d and the core nothing" % west_out)
+	check(announced == [["west", true]], "the west wing getting power is announced, once (%s)" % [announced])
+	check(is_equal_approx(grid.available("west"), west_out) and grid.available("east") == 0.0, "the west generator gives the west wing %d and the east nothing" % west_out)
+	check(is_equal_approx(grid.available("core"), west_out), "the core can use the west wing's spare power")
 	vault_door.state = FacilityDoor.State.CLOSED
-	check(grid.has_load(PowerGrid.door_key(vault_door)) and is_equal_approx(grid.available("west"), west_out - grid.door_cost()), "a shut door takes its cost from its region")
+	check(grid.has_load(PowerGrid.door_key(vault_door)) and is_equal_approx(grid.available("west"), west_out - grid.door_cost()), "a shut door takes its cost from its wing")
+	check(is_equal_approx(grid.available("core"), west_out - grid.door_cost()), "which leaves that much less for the core")
 
-	#the whole-map generator fills the shared pool
-	grid.set_generator(main_gen, Generator.State.RUNNING)
-	var pool : float = main_gen.output()
-	check(is_equal_approx(grid.available("core"), pool), "the pool is free for the core (%d)" % pool)
-	check(is_equal_approx(grid.available("west"), west_out - grid.door_cost() + pool), "the west wing has its own power left plus the pool")
-	var core_door : FacilityDoor = _door_between(map, "corridor", "door_control")
-	core_door.state = FacilityDoor.State.CLOSED
-	grid.add_load("light", PowerSettings.Category.LIGHTS, "core")
-	grid.add_load("turret", PowerSettings.Category.TURRETS, "core")
-	grid.add_load("camera", PowerSettings.Category.CAMERAS, "east")
-	var core_need : float = grid.door_cost() + grid.settings.light_cost + grid.settings.turret_cost
-	check(is_equal_approx(grid.pool_free(), pool - core_need - grid.settings.camera_cost), "the core and the east wing share the pool (%.1f left)" % grid.pool_free())
-	check(is_equal_approx(grid.available("east"), grid.available("core")), "two regions with no generators of their own have the same pool left")
+	#the shared region draws on every running wing together
+	grid.set_generator(east_gen, Generator.State.RUNNING)
+	var east_out : float = east_gen.output()
+	var spare : float = west_out - grid.door_cost() + east_out
+	check(is_equal_approx(grid.available("core"), spare) and is_equal_approx(grid.capacity("core"), west_out + east_out), "the core has both wings' spare power (%.1f)" % spare)
+	for i in 3:
+		grid.add_load("core_camera_%d" % i, PowerSettings.Category.CAMERAS, "core")
+	check(is_equal_approx(grid.available("core"), spare - 3.0 * grid.settings.camera_cost), "what the core uses comes out of that")
+	check(grid.can_afford("west", grid.available("west")) and grid.available("west") <= grid.available("core") + 0.001, "a wing cannot take back more than the others can cover for the core")
 
-	#power runs short: the first of shed_order goes first, and a region its own generator covers is left alone
-	main_gen.output_override = core_need + grid.settings.camera_cost - 1.0 #a little short
-	grid.set_generator(main_gen, Generator.State.RUNNING)
-	check(not grid.has_load("turret"), "short of power, the turret goes first (shed_order starts with turrets)")
-	check(grid.has_load("light") and grid.has_load("camera") and core_door.state == FacilityDoor.State.CLOSED, "and nothing else goes once what is left fits")
-	check(vault_door.state == FacilityDoor.State.CLOSED, "the west wing's door, covered by its own generator, stays shut")
+	#one wing lost: all of it goes off, and the core keeps only what the others can still cover
+	grid.add_load("east_light", PowerSettings.Category.LIGHTS, "east")
+	announced.clear()
+	grid.set_generator(east_gen, Generator.State.DESTROYED, 0.0)
+	check(announced == [["east", false]], "the east wing losing power is announced")
+	check(not grid.has_load("east_light") and grid.load_of("east") == 0.0 and not grid.can_afford("east", grid.light_cost()), "with its generator down nothing in the east wing stays on or can be switched on")
+	check(grid.load_of("core") <= west_out - grid.door_cost() + 0.001 and grid.load_of("core") > 0.0, "the core keeps only what the west wing can cover (%.1f)" % grid.load_of("core"))
+	check(vault_door.state == FacilityDoor.State.CLOSED, "the west wing's own door stays shut")
+
+	#shed_order, within a wing that runs short
+	grid.set_generator(west_gen, Generator.State.OFF)
+	check(grid.load_of("core") == 0.0 and vault_door.state == FacilityDoor.State.OPEN, "with every wing down, the core and the west wing go dark")
+	grid.set_generator(west_gen, Generator.State.RUNNING)
+	vault_door.state = FacilityDoor.State.CLOSED
+	grid.add_load("light", PowerSettings.Category.LIGHTS, "west")
+	grid.add_load("turret", PowerSettings.Category.TURRETS, "west")
+	west_gen.output_override = grid.door_cost() + grid.settings.light_cost + 0.5
+	grid.set_generator(west_gen, Generator.State.RUNNING)
+	check(not grid.has_load("turret") and grid.has_load("light") and vault_door.state == FacilityDoor.State.CLOSED, "short of power, the turret goes first, and nothing else once what is left fits")
 	grid.settings.shed_order = [PowerSettings.Category.DOORS, PowerSettings.Category.TURRETS, PowerSettings.Category.CAMERAS, PowerSettings.Category.LIGHTS] as Array[PowerSettings.Category]
-	main_gen.output_override = grid.settings.light_cost + grid.settings.camera_cost + 0.5
-	grid.set_generator(main_gen, Generator.State.RUNNING)
-	check(core_door.state == FacilityDoor.State.OPEN and not grid.has_load(PowerGrid.door_key(core_door)), "with doors first in shed_order, the core's door opens first")
-	check(grid.has_load("light") and grid.has_load("camera"), "and the light and the camera stay on")
+	west_gen.output_override = grid.settings.light_cost + 0.5
+	grid.set_generator(west_gen, Generator.State.RUNNING)
+	check(vault_door.state == FacilityDoor.State.OPEN and grid.has_load("light"), "with doors first in shed_order, the door opens first")
 	check(grid.settings.shed_order_problem() == "", "the reordered shed_order has every category once")
 	grid.settings.shed_order = [PowerSettings.Category.DOORS] as Array[PowerSettings.Category]
 	check(grid.settings.shed_order_problem() != "", "a shed_order missing categories is reported (%s)" % grid.settings.shed_order_problem())
+	grid.remove_load("light")
+	west_gen.output_override = -1.0
 
-	#shot down: the pool empties and everything drawing on it goes
+	grid.set_generator(main_gen, Generator.State.RUNNING)
 	grid.damage_generator(main_gen, main_gen.max_health() * 0.4)
 	check(main_gen.state == Generator.State.RUNNING and main_gen.health < main_gen.max_health(), "a damaged generator keeps running")
 	grid.damage_generator(main_gen, main_gen.max_health())
-	check(main_gen.state == Generator.State.DESTROYED and main_gen.health == 0.0 and grid.pool_supply() == 0.0, "shot down, it stops and the pool is empty")
-	check(not grid.has_load("light") and not grid.has_load("camera"), "everything that drew on the pool is switched off")
-	check(vault_door.state == FacilityDoor.State.CLOSED, "the west wing still runs on its own generator")
+	check(main_gen.state == Generator.State.DESTROYED and main_gen.health == 0.0 and grid.local_supply("central") == 0.0, "shot down, it stops and its wing has nothing")
 
 	#repairing: hold E long enough, as a guard (no player lookup here: anyone counts)
 	check(main_gen.hold_seconds(null) == main_gen.repair_seconds(), "a shot-down generator takes the repair time to bring back")
@@ -140,7 +154,7 @@ func _ready() -> void:
 	grid.set_generator(main_gen, Generator.State.RUNNING)
 
 	#a generator set to start running in the editor
-	var east_gen : Generator = _generator(grid, "EastGenerator")
+	east_gen = _generator(grid, "EastGenerator")
 	east_gen.starts_running = true
 	var grid2 : PowerGrid = PowerGrid.new()
 	grid2.facility = map
@@ -166,22 +180,23 @@ func _ready() -> void:
 		east_door = _door_between(map, "cafeteria", "pad_east")
 	control.request_door(east_door, FacilityDoor.State.CLOSED)
 	check(refused.size() == 1 and refused[0][1] == "power" and not control.is_pending(east_door), "closing a door with no power in its region is refused")
-	grid.set_generator(main_gen, Generator.State.RUNNING)
+	east_gen = _generator(grid, "EastGenerator")
+	grid.set_generator(east_gen, Generator.State.RUNNING)
 	control.request_door(east_door, FacilityDoor.State.CLOSED)
 	check(control.is_pending(east_door) and grid.has_load(PowerGrid.door_key(east_door)), "with power it is accepted, and its power is counted at once")
-	grid.set_generator(main_gen, Generator.State.DESTROYED, 0.0)
+	grid.set_generator(east_gen, Generator.State.DESTROYED, 0.0)
 	check(not grid.has_load(PowerGrid.door_key(east_door)), "when the power goes, the door's load is dropped and it is told to open")
 
 	#the rooms' ceiling lights: switched from the same console, paid for by the room's region, switched off before doors when power runs short
 	const SETTLE : int = 100000 #a tick far ahead: every scheduled change is due
 	grid.settings.shed_order = [PowerSettings.Category.TURRETS, PowerSettings.Category.CAMERAS, PowerSettings.Category.LIGHTS, PowerSettings.Category.DOORS] as Array[PowerSettings.Category]
-	main_gen.output_override = -1.0
+	west_gen.output_override = -1.0
 	control._apply_due(NetworkTime.tick + SETTLE)
 	grid.build() #(again, now that the grid has its control: it counts the lights too)
 	var light : int = map.light_of_room("cafeteria")
-	var supplier : Generator = null #a generator that powers the cafeteria's region: a whole-map one, or one of the region's own
+	var supplier : Generator = null #the generator of the cafeteria's wing
 	for generator : Generator in grid.generators:
-		if supplier == null and (generator.scope == Generator.Scope.WHOLE_MAP or generator.region == control.light_region(light)):
+		if supplier == null and generator.region == control.light_region(light):
 			supplier = generator
 	check(supplier != null, "something can power the cafeteria's region (%s)" % (supplier.name if supplier != null else "nothing"))
 	for generator : Generator in grid.generators:

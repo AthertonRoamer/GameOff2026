@@ -17,8 +17,8 @@ func check(condition : bool, what : String) -> void:
 		failures += 1
 
 
-##Power regions and generators (game/power): every room's region is one of the map's, every region has rooms, every generator stands in a room, and a
-##region generator stands in a room that is in a region (or it would power nothing). Also run on the wings map by test_power_grid.
+##Power regions and generators (game/power): every room's region is one of the map's, every region has rooms, and every generator stands in a room
+##that is in a region (or it would power nothing). Also run on the wings map by test_power_grid.
 func check_power(map : FacilityMap) -> void:
 	for id : String in map.rooms:
 		var region : String = map.rooms[id]["region"]
@@ -29,8 +29,7 @@ func check_power(map : FacilityMap) -> void:
 		if node is Generator:
 			var at : Vector2 = map.to_local((node as Generator).global_position)
 			check(map.room_at(at) != "", "%s: generator %s stands in a room" % [map.name, node.name])
-			if (node as Generator).scope == Generator.Scope.REGION:
-				check(map.region_at(at) != "", "%s: region generator %s stands in a room that is in a region (%s)" % [map.name, node.name, map.room_at(at)])
+			check(map.region_at(at) != "", "%s: generator %s stands in a room that is in a region (%s)" % [map.name, node.name, map.room_at(at)])
 
 
 func _ready() -> void:

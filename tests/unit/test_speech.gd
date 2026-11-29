@@ -102,8 +102,8 @@ func _count(bubbles : SpeechBubbles) -> int:
 
 
 func _any_visible(bubbles : SpeechBubbles) -> bool:
-	return bubbles._bubbles.any(func(b : Dictionary) -> bool: return (b["panel"] as Control).visible)
+	return bubbles._bubbles.any(func(b : Dictionary) -> bool: return (b["label"] as Control).visible)
 
 
 func _shown_text(bubbles : SpeechBubbles) -> String:
-	return ((bubbles._bubbles[0]["panel"] as PanelContainer).get_child(0) as Label).text if not bubbles._bubbles.is_empty() else ""
+	return (bubbles._bubbles[0]["label"] as Label).text if not bubbles._bubbles.is_empty() else ""

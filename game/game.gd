@@ -151,14 +151,16 @@ func _ready() -> void:
 		return me
 	$PlayerSight.room_lights = level.lights #rooms' ceiling lights are drawn where the local player has a line of sight to them
 	level.hitscan.shot_hit.connect(_on_projectile_hit) #(the same hit as a bullet makes: damage and the way it was going)
-	level.hitscan.door_shot.connect(func(door : FacilityDoor) -> void: #(lobby) a shot opens a shut door; it can be shut again. A locked one stays
-		if door.state == FacilityDoor.State.CLOSED and not level.control.is_pending(door):
-			level.control.force_open(door))
+	level.hitscan.door_shot.connect(func(door : FacilityDoor, shooter : Node) -> void: #(lobby) a full magazine into a shut door breaks it open; it can be shut again. A locked one stays
+		var gun : Gun = (shooter as Player).inventory.active_item as Gun if shooter is Player else null
+		if gun != null:
+			level.control.shoot_door(door, 1.0 / maxi(gun.magazine_size, 1)))
 	player_hud.bind_hitscan(level.hitscan)
 	player_hud.bind_map(level.facility)
 	player_hud.bind_exit(exit_chooser) #the target exit on the full map, for intruders only
 	player_hud.bind_relics(artifact_placer) #the treasure rooms the relics start in, on the full map
 	player_hud.bind_power(level.power)
+	level.power.region_power_changed.connect(_announce_power) #(every peer works the power out itself, so each tells its own player)
 	player_hud.bind_medicine(abilities) #a medic's bar: how long until their next dose
 	abilities.own_player = func() -> Player: return spawner.local_player if is_instance_valid(spawner.local_player) else null
 	chat_relay.game = self
@@ -277,11 +279,21 @@ func _process(_delta : float) -> void:
 ## Every peer, on the deploy tick: the waiting intruders come in where they picked to start, and can act if play is still on.
 func _deploy_intruders() -> void:
 	_deploy_tick = -1
+	var arrived : int = 0
 	for player : Variant in spawner.players.values():
 		if is_instance_valid(player) and player.waiting_to_deploy:
 			player.set_waiting(false)
 			player.set_active(player.is_alive() and not end_screen.visible)
+			arrived += 1
+	if arrived > 0 and not end_screen.visible: #everyone is told
+		player_hud.chat.alert("INTRUDER ALERT: %s entered the facility" % ("an intruder has" if arrived == 1 else "intruders have"), Palette.ALARM)
 	Main.output("Intruders deployed")
+
+
+## A wing got power or lost it: said in everyone's chat, once play has begun.
+func _announce_power(region : String, powered : bool) -> void:
+	if started and not end_screen.visible:
+		player_hud.chat.alert("%s: power is %s" % [level.facility.region_name(region).to_upper(), "ON" if powered else "DOWN"], Palette.BACKUP if powered else Palette.ALARM)
 
 
 ## Every player who is in the world: not an intruder still waiting to deploy. Dead bodies are in it. What sees, hits or senses players uses this.

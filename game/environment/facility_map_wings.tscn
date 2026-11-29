@@ -1347,6 +1347,7 @@ offset_bottom = 3229.0
 mouse_filter = 2
 script = ExtResource("11_region")
 display_name = "Central Atrium"
+shared = true
 
 [node name="north" type="Control" parent="Regions" unique_id=2084324139]
 custom_minimum_size = Vector2(220, 44)
@@ -5071,12 +5072,6 @@ position = Vector2(4262, 5758)
 light_mask = 4
 texture_filter = 4
 position = Vector2(2546, 2590)
-
-[node name="MainGenerator" parent="Props" unique_id=744614278 instance=ExtResource("12_generator")]
-light_mask = 4
-texture_filter = 4
-position = Vector2(5000, 2450)
-scope = 1
 
 [node name="TurretNorthArmory" parent="Props" unique_id=2007872737 instance=ExtResource("wings_turret")]
 light_mask = 4

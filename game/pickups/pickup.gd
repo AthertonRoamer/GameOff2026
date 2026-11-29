@@ -21,7 +21,8 @@ var seen : float = 1.0 : set = set_seen ## how well the local player sees it, 0 
 func _ready() -> void:
 	add_to_group(PlayerInteractor.GROUP)
 	icon_sprite.texture = item.icon
-	icon_sprite.scale = Vector2.ONE * icon_size_px / maxf(item.icon.get_width(), item.icon.get_height())
+	icon_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	icon_sprite.scale = Vector2.ONE * (item.floor_size_px if item.floor_size_px > 0.0 else icon_size_px) / maxf(item.icon.get_width(), item.icon.get_height())
 
 
 func set_seen(value : float) -> void:

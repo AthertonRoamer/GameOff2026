@@ -13,6 +13,8 @@ enum Kind { HIT, BLEED, PUDDLE }
 const BLOOD : Color = Color("#6b2125") #a dull, dark red: not the palette's bright alarm red
 const BLOOD_DARK : Color = Color("#431a1d")
 const BLOOD_LIGHT : Color = Color("#843035")
+const BLOOD_GLINT : Color = Color("#b9686a")
+const BLOOD_INK : Color = Color("#1c0c10")
 const WALL_MASK : int = FacilityTileSet.WORLD_LAYER | FacilityTileSet.DOOR_LAYER
 const FADE_SECONDS : float = 1.5
 const POINTS : int = 16 #of the outline
@@ -90,11 +92,26 @@ func _draw() -> void:
 		return
 	draw_colored_polygon(_outline, BLOOD_DARK)
 	draw_colored_polygon(_inner, BLOOD)
+	var edge : PackedVector2Array = _outline + PackedVector2Array([_outline[0]])
+	draw_polyline(edge, Color(BLOOD_INK, 0.85), 0.8, true) #the thin ink edge the rest of the art has
+	for core : PackedVector2Array in Geometry2D.offset_polygon(_outline, -_radius * 0.34): #where it lies deepest
+		var low : PackedVector2Array = Transform2D(0.0, Vector2(_radius, _radius) * 0.07) * core
+		if core.size() >= 3 and not Geometry2D.triangulate_polygon(low).is_empty():
+			draw_colored_polygon(low, BLOOD.lerp(BLOOD_DARK, 0.55))
 	if kind != Kind.BLEED:
-		draw_circle(Vector2(-_radius * 0.3, -_radius * 0.3), _radius * 0.16, BLOOD_LIGHT)
+		_shine(Vector2(-_radius * 0.32, -_radius * 0.32), _radius * 0.17, BLOOD_LIGHT)
+		_shine(Vector2(-_radius * 0.42, -_radius * 0.38), _radius * 0.07, BLOOD_GLINT)
+		_shine(Vector2(-_radius * 0.08, -_radius * 0.46), _radius * 0.05, BLOOD_GLINT)
 	for drop : Vector3 in _drops:
 		draw_circle(Vector2(drop.x, drop.y), drop.z, BLOOD_DARK)
 		draw_circle(Vector2(drop.x, drop.y), maxf(drop.z - 0.8, 0.5), BLOOD)
+		draw_circle(Vector2(drop.x - drop.z * 0.3, drop.y - drop.z * 0.3), drop.z * 0.22, BLOOD_LIGHT)
+
+
+## A spot of light on the wet surface, only where the splat is (it may be cut short by a wall).
+func _shine(at : Vector2, radius : float, colour : Color) -> void:
+	if Geometry2D.is_point_in_polygon(at, _inner):
+		draw_circle(at, radius, colour)
 
 
 ## The point v (relative to the splat), pulled back towards the middle if a wall is in the way.

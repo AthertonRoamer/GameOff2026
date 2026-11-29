@@ -21,8 +21,7 @@ const CATEGORY_NAMES : Array[String] = ["doors", "lights", "cameras", "turrets"]
 @export_range(0.0, 100.0, 0.5, "suffix:pts/s") var turret_cost : float = 5.0 ## a turret switched on
 
 @export_group("Generators")
-@export_range(0.0, 500.0, 1.0, "suffix:pts/s") var region_generator_output : float = 12.0 ## a region generator's output, unless it sets its own
-@export_range(0.0, 500.0, 1.0, "suffix:pts/s") var whole_map_generator_output : float = 20.0 ## a whole-map generator's output, unless it sets its own
+@export_range(0.0, 500.0, 1.0, "suffix:pts/s") var region_generator_output : float = 12.0 ## a generator's output (all its wing has), unless it sets its own
 @export_range(1.0, 2000.0, 1.0) var generator_health : float = 300.0 ## how much damage takes a generator down, unless it sets its own
 @export_range(0.1, 60.0, 0.1, "suffix:s") var start_seconds : float = 4.0 ## how long E is held to start a generator
 @export_range(0.1, 60.0, 0.1, "suffix:s") var repair_seconds : float = 8.0 ## how long E is held to bring a shot-down generator back
