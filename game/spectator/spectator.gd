@@ -11,10 +11,15 @@ var players : Callable = Callable() ## () -> Array of every player (set by the g
 var local_player : Callable = Callable() ## () -> this peer's own player, or null
 var name_of : Callable = Callable() ## (player) -> String
 var allowed : Callable = Callable() ## () -> bool: play is on and this mode has spectating
+## An intruder waiting to deploy (Game's delayed intruder spawn) watches the imposter instead, with no switching, and sees what they see (see Game: PlayerSight's
+## local player is the one watched). With nobody to watch they stay on their own camera, at their spawn. A countdown shows either way.
+var deploy_seconds_left : Callable = Callable() ## () -> float: seconds until the local player deploys, or a negative number when they are not waiting
+var ally : Callable = Callable() ## () -> Node2D: the living ally a waiting player watches (the imposter), or null
 
 var target : Node2D #the player being watched, null while not spectating
 
 var _dead_for : float = 0.0
+var _waiting : bool = false #the local player is waiting to deploy (not dead)
 
 @onready var camera : Camera2D = $Camera
 @onready var screen : CanvasLayer = $Screen
@@ -32,6 +37,12 @@ func is_spectating() -> bool:
 
 func _process(delta : float) -> void:
 	var me : Node2D = local_player.call() if local_player.is_valid() else null
+	var wait_left : float = deploy_seconds_left.call() if deploy_seconds_left.is_valid() else -1.0
+	_waiting = is_instance_valid(me) and me.is_alive() and wait_left >= 0.0 and (not allowed.is_valid() or allowed.call())
+	if _waiting:
+		_dead_for = 0.0
+		_wait_to_deploy(me, wait_left)
+		return
 	if not is_instance_valid(me) or me.is_alive() or (allowed.is_valid() and not allowed.call()):
 		_dead_for = 0.0
 		_stop(me)
@@ -49,7 +60,7 @@ func _process(delta : float) -> void:
 
 
 func _unhandled_input(event : InputEvent) -> void: #(typing in the chat takes the keys before they get here)
-	if not is_spectating() or event.is_echo():
+	if not is_spectating() or _waiting or event.is_echo(): #(a waiting intruder watches the imposter only)
 		return
 	var step : int = int(event.is_action_pressed(&"player_right")) - int(event.is_action_pressed(&"player_left"))
 	if step != 0:
@@ -65,6 +76,22 @@ func cycle(step : int) -> void:
 		return
 	_watch(living[posmod(maxi(living.find(target), 0) + step, living.size())], me)
 	camera.global_position = target.global_position
+
+
+## Waiting to deploy: the camera follows the ally (the imposter) if there is one, or stays on the player's own camera at their spawn, under a countdown.
+func _wait_to_deploy(me : Node2D, seconds_left : float) -> void:
+	var watched : Node2D = ally.call() if ally.is_valid() else null
+	var countdown : String = "DEPLOYING IN %d" % ceili(seconds_left)
+	if is_instance_valid(watched):
+		if target != watched:
+			_watch(watched, me)
+		camera.global_position = target.global_position
+		label.text = "%s\nWatching %s" % [countdown, name_of.call(watched) if name_of.is_valid() else "ally"]
+	else:
+		if target != null:
+			_stop(me)
+		label.text = countdown
+	screen.visible = true
 
 
 func _living(me : Node2D) -> Array:

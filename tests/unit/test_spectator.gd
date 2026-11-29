@@ -62,6 +62,31 @@ func _ready() -> void:
 	me.alive = false
 	await _wait(0.5)
 	check(not spectator.is_spectating(), "not allowed (a deathmatch, or before play): no spectating")
+	#an intruder waiting to deploy (Game's delayed intruder spawn)
+	spectator.allowed = func() -> bool: return true
+	me.alive = true
+	all[1].alive = true
+	all[2].alive = true
+	var left : Array = [30.0]
+	var friend : Array = [all[2]]
+	spectator.deploy_seconds_left = func() -> float: return left[0]
+	spectator.ally = func() -> Node2D: return friend[0]
+	await _wait(0.1)
+	check(spectator.target == all[2] and spectator.camera.is_current() and spectator.label.text.contains("DEPLOYING IN 30") and spectator.label.text.contains("P2"), "waiting to deploy: the imposter is watched, under a countdown")
+	var key : InputEventAction = InputEventAction.new()
+	key.action = &"player_right"
+	key.pressed = true
+	spectator._unhandled_input(key)
+	check(spectator.target == all[2], "and A / D do not switch away from them")
+	friend[0] = null
+	await _wait(0.1)
+	check(not spectator.is_spectating() and me.camera.is_current() and spectator.screen.visible and spectator.label.text == "DEPLOYING IN 30", "no imposter to watch: your own camera at your spawn, the countdown only")
+	friend[0] = all[1]
+	await _wait(0.1)
+	check(spectator.target == all[1], "an imposter again: watched")
+	left[0] = -1.0
+	await _wait(0.1)
+	check(not spectator.is_spectating() and not spectator.screen.visible and me.camera.is_current(), "deployed: your own camera, no screen")
 	print("RESULT: %s (%d failures)" % ["PASS" if _failures == 0 else "FAIL", _failures])
 	get_tree().quit(_failures)
 

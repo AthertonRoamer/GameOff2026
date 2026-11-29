@@ -89,7 +89,7 @@ func _ready() -> void:
 	runner._schedule_end_remote(0, 12)
 	runner._schedule_end_remote(1, 13)
 	runner._on_tick(0.0, 20)
-	check(events == ["enter A @10", "exit A", "enter B @20", "exit B"] and finished_at == [20], "late news of two ends: both phases run their exit and enter, and play begins")
+	check(events == ["enter A @10", "exit A", "enter B @12", "exit B"] and finished_at == [13], "late news of two ends: both phases run their exit and enter, and play begins, on the ticks the lobby set (the same as every peer)")
 	runner.free()
 
 	#no phases: play begins on the start tick

@@ -47,6 +47,7 @@ var winded : bool = false
 var died_at_msec : int = 0 #when this peer saw the player fall (the lobby's is the one that decides how long a medic has to bring them back)
 var debug_killed : bool = false #killed by a debug command (set where the kill runs, the lobby): the match counts a player like this as still in play, so it does not end over a test
 var _teleport_to : Variant = null #a position the next tick moves the player to, see teleport()
+var waiting_to_deploy : bool = false #an intruder who has not come into the match yet (Game's delayed intruder spawn): hidden, nothing touches them and they cannot act. Set on every peer
 
 var player_name : String = "":
 	set(value):
@@ -245,7 +246,24 @@ func is_barrel_blocked(direction : Vector2) -> bool:
 
 
 func set_active(active : bool) -> void:
-	input.active = active
+	input.active = active and not waiting_to_deploy #(an intruder who has not deployed yet cannot act, whoever switches them on)
+
+
+## An intruder held back at the start (true), or coming into the match (false). Run on every peer. While waiting they stand hidden where they will deploy,
+## nothing collides with them, and their input is off; they can still look about (aim), which their own view is worked out from while they watch nobody.
+## Coming in does not switch the input on: the game does that if play is still on.
+func set_waiting(waiting : bool) -> void:
+	waiting_to_deploy = waiting
+	visible = not waiting
+	_set_collidable(not waiting and is_alive())
+	input.look_only = waiting
+	if waiting:
+		set_active(false)
+
+
+## In the match as everyone else sees it: not an intruder still waiting to deploy. Dead players are present (their bodies lie there).
+func is_present() -> bool:
+	return not waiting_to_deploy
 
 
 ##from_direction: the way the shot was travelling (zero when there is none). It decides which death the skin plays if this kills, so it is set before the health changes.

@@ -110,6 +110,11 @@ func _process(delta : float) -> void:
 	var me : Player = local_player.call()
 	if not is_instance_valid(me):
 		return
+	if me.flashlight.painted: #the one seen from was another player a moment ago (an intruder waiting to deploy watches the imposter): their beam is a scene light now, like your own
+		me.flashlight.set_painted(false)
+		if _lights.has(me):
+			for light : RemoteBeam in (_lights[me] as Dictionary).values():
+				light.polygons = []
 	var sees_all : bool = not me.is_alive()
 	_update_view(me, sees_all)
 	_update_bodies()
