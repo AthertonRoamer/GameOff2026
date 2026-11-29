@@ -54,6 +54,10 @@
 script = ExtResource("1_game")
 guard_roles = Array[ExtResource("11_role")]([ExtResource("41_guard"), ExtResource("42_shade"), ExtResource("13_gunman"), ExtResource("12_medic"), ExtResource("15_scout"), ExtResource("14_engineer")])
 intruder_roles = Array[ExtResource("11_role")]([ExtResource("16_infiltrator")])
+intruder_spawn_delay_seconds = 80.0
+intruder_spawn_delay_by_player_count = Dictionary[int, float]({
+3: 80.0
+})
 
 [node name="DebugRemover" type="Node" parent="." unique_id=1674820963]
 script = ExtResource("10_debug")
