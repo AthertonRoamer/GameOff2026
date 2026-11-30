@@ -46,7 +46,8 @@ func open() -> void:
 func close() -> void:
 	Network.close_peer()
 	close_local_client()
-	
+	_free_noray_manager()
+
 	matchmaker.queue_free()
 	lobby.queue_free()
 	
@@ -87,7 +88,9 @@ func direct_join_lobby(ip : String, port : int, member_data : LobbyMember = my_m
 	
 func join_noray_lobby(game_id : String, member_data : LobbyMember = my_member_data) -> void:
 	Network.close_peer()
+	_free_noray_manager() #a previous attempt's manager must not answer this attempt's connect
 	noray_manager = NorayManager.new()
+	Main.main.add_child(noray_manager, true)
 	if custom_noray_ip != "":
 		noray_manager.custom_noray_server_ip = custom_noray_ip
 	my_member_data = member_data
@@ -95,6 +98,13 @@ func join_noray_lobby(game_id : String, member_data : LobbyMember = my_member_da
 	server_port = Network.port
 	state = CLIENT_STATE.CONNECTING_TO_LOBBY
 	noray_manager.initiate_noray_client(game_id)
+
+
+func _free_noray_manager() -> void:
+	if is_instance_valid(noray_manager):
+		Main.main.remove_child(noray_manager) #leaves the tree now (disconnecting from Noray), not at the end of the frame
+		noray_manager.queue_free()
+	noray_manager = null
 
 
 	
@@ -153,8 +163,11 @@ func _on_connection_failed() -> void:
 			state = CLIENT_STATE.NOT_CONNECTED
 		CLIENT_STATE.CONNECTING_TO_LOBBY:
 			Network.port = server_port
-			join_server(server_ip)
-			
+			if server_ip == "": #joined straight to a lobby (noray), so there is no server to fall back to
+				state = CLIENT_STATE.NOT_CONNECTED
+			else:
+				join_server(server_ip)
+
 		
 func _on_disconnected_to_server() -> void:
 	Main.output("Client mode disconnected to server " + str(state))

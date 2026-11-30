@@ -5075,62 +5075,74 @@ position = Vector2(2546, 2590)
 
 [node name="TurretNorthArmory" parent="Props" unique_id=2007872737 instance=ExtResource("wings_turret")]
 light_mask = 4
+texture_filter = 4
 position = Vector2(3300, 1617)
 facing_degrees = 212.0
 
 [node name="TurretNorthEvidence" parent="Props" unique_id=1571906117 instance=ExtResource("wings_turret")]
 light_mask = 4
+texture_filter = 4
 position = Vector2(2761, 1771)
 facing_degrees = 360.0
 
 [node name="TurretEastGenerator" parent="Props" unique_id=830856313 instance=ExtResource("wings_turret")]
 light_mask = 4
+texture_filter = 4
 position = Vector2(5438, 2936)
 facing_degrees = 241.0
 
 [node name="TurretSouthCafeteria" parent="Props" unique_id=1142112742 instance=ExtResource("wings_turret")]
 light_mask = 4
+texture_filter = 4
 position = Vector2(3916, 4455)
 facing_degrees = 150.0
 
 [node name="TurretWestVault" parent="Props" unique_id=874513824 instance=ExtResource("wings_turret")]
 light_mask = 4
+texture_filter = 4
 position = Vector2(1540, 2321)
 facing_degrees = 124.0
 
 [node name="TurretWestRecords" parent="Props" unique_id=410583617 instance=ExtResource("wings_turret")]
 light_mask = 4
+texture_filter = 4
 position = Vector2(2299, 2321)
 facing_degrees = 89.0
 
 [node name="TurretExtractEast" parent="Props" unique_id=1225211255 instance=ExtResource("wings_turret")]
 light_mask = 4
+texture_filter = 4
 position = Vector2(6845, 2963)
 facing_degrees = 241.0
 
 [node name="TurretAtrium" parent="Props" unique_id=1268069662 instance=ExtResource("wings_turret")]
 light_mask = 4
+texture_filter = 4
 position = Vector2(3927, 3652)
 facing_degrees = 239.0
 
 [node name="TurretPadNorth" parent="Props" unique_id=739441126 instance=ExtResource("wings_turret")]
 light_mask = 4
+texture_filter = 4
 position = Vector2(3815, 214)
 facing_degrees = 151.0
 
 [node name="TurretPadEast" parent="Props" unique_id=801551199 instance=ExtResource("wings_turret")]
 light_mask = 4
+texture_filter = 4
 position = Vector2(7235, 3577)
 rotation = 2.1096625
 facing_degrees = 132.0
 
 [node name="TurretPadSouth" parent="Props" unique_id=149962413 instance=ExtResource("wings_turret")]
 light_mask = 4
+texture_filter = 4
 position = Vector2(2895, 6305)
 facing_degrees = 315.0
 
 [node name="TurretPadWest" parent="Props" unique_id=1538081101 instance=ExtResource("wings_turret")]
 light_mask = 4
+texture_filter = 4
 position = Vector2(55, 2629)
 facing_degrees = 63.0
 

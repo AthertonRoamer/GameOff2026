@@ -20,6 +20,7 @@ func initiate_noray_client(g_id : String = game_id) -> void:
 	setup_client_noray_connection_signals()
 	if await register_with_noray() != OK:
 		Main.output("Register with noray failed")
+		Network.connection_failed.emit()
 		return
 		
 	#get game id
@@ -91,7 +92,10 @@ func _handle_nat_connect(address: String, port: int) -> Error:
 
 func _handle_relay_connect(address: String, port: int) -> Error:
 	Main.output("Attempting to connect client via Relay: %s:%s" % [address, port])
-	return await _handle_connect(address, port)
+	var err = await _handle_connect(address, port)
+	if err != OK:
+		Network.connection_failed.emit() #relay is the last resort, so the connection has failed
+	return err
 
 
 func _handle_connect(address: String, port: int) -> Error:
@@ -123,3 +127,12 @@ func setup_host_noray_connection_signals():
 func setup_client_noray_connection_signals():
 	Noray.on_connect_nat.connect(_handle_nat_connect)
 	Noray.on_connect_relay.connect(_handle_relay_connect)
+
+
+#Noray is an autoload, so its handlers have to be removed here or an old manager would answer the next attempt's connect too
+func _exit_tree() -> void:
+	for handler in [_handle_noray_client_connect_request, _handle_nat_connect, _handle_relay_connect]:
+		if Noray.on_connect_nat.is_connected(handler):
+			Noray.on_connect_nat.disconnect(handler)
+		if Noray.on_connect_relay.is_connected(handler):
+			Noray.on_connect_relay.disconnect(handler)
