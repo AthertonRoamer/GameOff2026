@@ -120,10 +120,12 @@ func test_window() -> void:
 	await get_tree().process_frame
 	check(not window.visible, "hidden until bound")
 
+	window.bind(relay, player, [I] as Array[int])
+	check(window.visible and window._header.visible and window._tabs[I].visible and window._tabs[I].text == "IMPOSTER" and not window._tabs[G].visible, "an intruder: the header says IMPOSTER only")
 	window.bind(relay, player, [G] as Array[int])
-	check(window.visible and not window._header.visible, "one channel: shown, no header")
+	check(window._header.visible and window._tabs[G].visible and window._tabs[G].text == "GUARDS" and not window._tabs[I].visible, "a guard: the header says GUARDS only")
 	window.bind(relay, player, [G, I] as Array[int])
-	check(window._header.visible, "two channels: the header shows")
+	check(window._header.visible and window._tabs[G].visible and window._tabs[I].visible and window._tabs[I].text == "INTRUDERS", "two channels (the imposter): GUARDS and INTRUDERS")
 	check(window.current_channel() == G, "starts on GUARDS")
 
 	relay.message_received.emit(I, "Zed", "[b]psst[/b]", false)
@@ -138,7 +140,7 @@ func test_window() -> void:
 	check(window._tabs[I].get_theme_font_size("font_size") > window._tabs[G].get_theme_font_size("font_size"), "the active tab is the big one")
 
 	window.bind(relay, player, [G] as Array[int])
-	check(window.current_channel() == G and not window._header.visible, "losing a channel moves to the one left")
+	check(window.current_channel() == G and not window._tabs[I].visible, "losing a channel moves to the one left")
 
 	relay.message_received.emit(I, "Zed", "secret", false)
 	check(window.unread(I) == 0 and not window._log.get_parsed_text().contains("secret"), "a message on a channel the window is not on is ignored")

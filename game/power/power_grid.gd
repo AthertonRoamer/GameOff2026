@@ -3,7 +3,8 @@ extends Node
 
 ##The facility's power, owned by the lobby. Power is a flow, in points per second:
 ##  - Supply. Each running generator gives its output to its region (the wing of the room it stands in), and to nowhere else.
-##    A portable generator (the technician's, PortableGeneratorItem) put down on the floor gives its output to the region it lies in, until it is picked up.
+##    A portable generator (the technician's, PortableGeneratorItem) on the floor gives its output to the region it lies in while it runs: put down on
+##    purpose it starts running; found lying about or fallen from a dead player it is off. It is started, stopped, shot and repaired like a facility generator.
 ##  - Load. Everything that is on takes its cost while it is on (PowerSettings: a closed door, a light, a camera, a turret). A light or a camera
 ##    is paid for by the region of its room, a turret by the region of the room it stands in (see TurretSystem).
 ##  - A wing runs on its own supply alone: with its generator down nothing in it can be switched on, and what was on goes off. No wing helps another.
@@ -25,12 +26,16 @@ signal region_power_changed(region : String, powered : bool) ## on every peer: a
 signal generator_switched(key : String, at : Vector2, running : bool, announce : bool) ## a generator (or a portable one) began or stopped running, on every peer. announce: it was just started (its engine is heard starting up), not running from the start
 signal generator_worked(key : String, at : Vector2, work : int) ## on every peer: someone began holding E on a generator to start it (Work.CRANK: its starter is heard grinding) or to repair it (Work.REPAIR), or stopped (Work.NONE)
 
+signal portable_changed(key : String) ## on every peer: a portable generator on the floor was started, stopped, damaged or repaired (its looks follow)
+
 enum Work { NONE, CRANK, REPAIR } ## what is being done to a generator by hand, heard while E is held
 
 const DEFAULT_SETTINGS : PowerSettings = preload("res://game/power/power_settings.tres")
 const HOLD_SLACK_SECONDS : float = 0.6 #the lobby lets a hold be this much shorter than it should, for the time the messages take
 const REACH_SLACK : float = 1.5 #the lobby's view of a player can be a few ticks behind, so its reach check is a little looser
 const STALE_HOLD_SECONDS : float = 2.0 #a hold this much longer than it needs was never ended (its player left): the lobby lets it go
+const PORTABLE_STOP_SECONDS : float = 2.0 #how long E is held to turn a running portable generator off (as Generator.stop_seconds)
+const PORTABLE_REACH_PX : float = 1.2 * 44.0 #how close a player stands to work a portable generator (its Pickup's reach)
 
 @export var facility : FacilityMap
 @export var control : FacilityControl
@@ -40,7 +45,7 @@ const STALE_HOLD_SECONDS : float = 2.0 #a hold this much longer than it needs wa
 var player_of : Callable = Callable()
 
 var generators : Array[Generator] = []
-var portables : Dictionary = {} ## key -> {region, output, at}: the portable generators running on the floor (PortableGeneratorItem). Every peer adds and removes them on the same tick (PickupControl)
+var portables : Dictionary = {} ## key -> {region, output, at, state (Generator.State), health}: the portable generators on the floor (PortableGeneratorItem). Every peer adds and removes them on the same tick (PickupControl)
 
 var _loads : Dictionary = {} #key (String) -> {category, region, order}. A door's key is "door:<index>"
 var _order : int = 0 #counts switch-ons, so the last one switched on goes first
@@ -50,6 +55,9 @@ var _powered_counted : bool = false
 var _load : Dictionary = {} #region -> what its loads take
 var _holds : Dictionary = {} #lobby: peer id -> {index, since (msec)}: who is holding E on which generator
 var _work : Dictionary = {} #every peer: generator index -> Work, while someone holds E to start or repair it (it is heard)
+var _portable_holds : Dictionary = {} #lobby: peer id -> {key, since (msec), stop}: who is holding E on which portable generator
+var _portable_work : Dictionary = {} #every peer: portable key -> Work (as _work)
+var _early_portables : Dictionary = {} #client: portable key -> [state, health] the lobby sent before this peer had put it down
 var _active : bool = true
 var _built : bool = false
 var _watching : bool = false #the doors' state_changed are connected (once, however often build() runs)
@@ -401,9 +409,21 @@ func is_cranking(generator : Generator) -> bool:
 
 ##Lobby: lets go of holds that were never ended (a player who left mid-hold), so their starter does not crank on for ever.
 func _process(_delta : float) -> void:
-	if _holds.is_empty() or not _active or not _is_lobby():
+	if not _active or not _is_lobby():
 		return
 	var now_msec : int = Time.get_ticks_msec()
+	if not _portable_holds.is_empty():
+		var stale_portables : Array = []
+		for peer_id : int in _portable_holds:
+			var hold : Dictionary = _portable_holds[peer_id]
+			if (now_msec - int(hold["since"])) / 1000.0 > portable_hold_seconds(hold["key"]) + STALE_HOLD_SECONDS:
+				stale_portables.append(peer_id)
+		for peer_id : int in stale_portables:
+			_portable_holds.erase(peer_id)
+		if not stale_portables.is_empty():
+			_update_portable_work()
+	if _holds.is_empty():
+		return
 	var stale : Array = []
 	for peer_id : int in _holds:
 		var index : int = _holds[peer_id]["index"]
@@ -444,6 +464,9 @@ func quiesce() -> void:
 	_holds.clear()
 	for index : int in _work.keys(): #(the starters and repairs fall silent)
 		_apply_work(index, Work.NONE)
+	_portable_holds.clear()
+	for key : String in _portable_work.keys():
+		_apply_portable_work(key, Work.NONE)
 
 
 static func generator_key(generator : Generator) -> String:
@@ -459,20 +482,196 @@ func _switch_state(generator : Generator, state : Generator.State, announce : bo
 
 
 # ------------------------------------------------------------------ portable generators (every peer, on the tick PickupControl puts one down or takes it up)
-##A portable generator was put down here: it adds its output to the region it stands in ("" is the rooms in no region) until it is picked up.
-func add_portable(key : String, region : String, output : float, at : Vector2) -> void:
-	portables[key] = {"region": region, "output": output, "at": at}
+##A portable generator came to lie here (PortableGeneratorItem.on_floor). While it runs it adds its output to the region it stands in ("" is the rooms in no
+##region). running: put down on purpose by a player; one found lying about or fallen from a dead player is off until someone starts it.
+##Like a facility generator, anyone starts or stops it by holding E, a shot damages it, and a guard repairs one shot down; the lobby decides, and says so to every peer.
+func add_portable(key : String, region : String, output : float, at : Vector2, running : bool = true) -> void:
+	var health : float = portable_max_health()
+	portables[key] = {"region": region, "output": output, "at": at, "state": Generator.State.RUNNING if running else Generator.State.OFF, "health": health}
+	if _early_portables.has(key): #(the lobby changed it before this peer had it down: a shot straight after it landed)
+		portables[key]["state"] = _early_portables[key][0]
+		portables[key]["health"] = _early_portables[key][1]
+		_early_portables.erase(key)
 	_recount()
-	generator_switched.emit(key, at, true, true)
+	if is_portable_running(key):
+		generator_switched.emit(key, at, true, true)
 
 
 func remove_portable(key : String) -> void:
 	if not portables.has(key):
 		return
 	var at : Vector2 = portables[key]["at"]
+	var was_running : bool = is_portable_running(key)
 	portables.erase(key)
+	for peer_id : int in _portable_holds.keys():
+		if _portable_holds[peer_id]["key"] == key:
+			_portable_holds.erase(peer_id)
+	_apply_portable_work(key, Work.NONE, at)
 	_recount() #(the lobby switches things off if the region now has too little)
-	generator_switched.emit(key, at, false, false)
+	if was_running:
+		generator_switched.emit(key, at, false, false)
+
+
+func is_portable_running(key : String) -> bool:
+	return portables.has(key) and portables[key]["state"] == Generator.State.RUNNING
+
+
+## Generator.State of a portable generator on the floor, or -1 for none.
+func portable_state(key : String) -> int:
+	return int(portables[key]["state"]) if portables.has(key) else -1
+
+
+func portable_health(key : String) -> float:
+	return float(portables[key]["health"]) if portables.has(key) else 0.0
+
+
+func portable_max_health() -> float:
+	return settings.generator_health if settings != null else DEFAULT_SETTINGS.generator_health
+
+
+## How long E is held on a portable generator: to turn it off, to repair it, or to start it.
+func portable_hold_seconds(key : String) -> float:
+	match portable_state(key):
+		Generator.State.RUNNING: return PORTABLE_STOP_SECONDS
+		Generator.State.DESTROYED: return settings.repair_seconds if settings != null else DEFAULT_SETTINGS.repair_seconds
+	return settings.start_seconds if settings != null else DEFAULT_SETTINGS.start_seconds
+
+
+## Anyone starts or stops one; only a guard repairs one shot down (a player with no role, in the playground, counts as one). As Generator.can_interact.
+func can_work_portable(key : String, player : Node) -> bool:
+	if not portables.has(key):
+		return false
+	if portable_state(key) != Generator.State.DESTROYED:
+		return true
+	var role : Role = player.get("role")
+	return role == null or role.kind == Role.Kind.GUARD
+
+
+func request_portable_hold(key : String, started : bool) -> void:
+	if not _active:
+		return
+	if _is_lobby():
+		_decide_portable_hold(multiplayer.get_unique_id(), key, started)
+	else:
+		_portable_hold_request.rpc_id(1, key, started)
+
+
+func request_portable_finish(key : String) -> void:
+	if not _active:
+		return
+	if _is_lobby():
+		_decide_portable_finish(multiplayer.get_unique_id(), key)
+	else:
+		_portable_finish_request.rpc_id(1, key)
+
+
+## Lobby: a shot ended on a portable generator.
+func damage_portable(key : String, damage : float) -> void:
+	if not _active or not _is_lobby() or not portables.has(key) or portable_state(key) == Generator.State.DESTROYED or damage <= 0.0:
+		return
+	var health : float = maxf(0.0, portable_health(key) - damage)
+	_set_portable(key, Generator.State.DESTROYED if health <= 0.0 else portable_state(key), health)
+
+
+## Lobby, and tests: sets a portable generator's state and health here and on every peer.
+func set_portable(key : String, state : Generator.State, health : float = -1.0) -> void:
+	if _is_lobby() and portables.has(key):
+		_set_portable(key, state, portable_max_health() if health < 0.0 else health)
+
+
+func _decide_portable_hold(peer_id : int, key : String, started : bool) -> void:
+	if not portables.has(key):
+		return
+	if started and _may_work_portable(peer_id, key):
+		_portable_holds[peer_id] = {"key": key, "since": Time.get_ticks_msec(), "stop": is_portable_running(key)}
+	elif not started and _portable_holds.has(peer_id) and _portable_holds[peer_id]["key"] == key:
+		_portable_holds.erase(peer_id)
+	_update_portable_work()
+
+
+func _decide_portable_finish(peer_id : int, key : String) -> void:
+	if not portables.has(key) or not _portable_holds.has(peer_id) or _portable_holds[peer_id]["key"] != key:
+		return
+	var held : float = (Time.get_ticks_msec() - int(_portable_holds[peer_id]["since"])) / 1000.0
+	var stopping : bool = _portable_holds[peer_id]["stop"]
+	_portable_holds.erase(peer_id)
+	_update_portable_work()
+	if stopping != is_portable_running(key): #(someone else started or stopped it while this hold ran)
+		return
+	if held < portable_hold_seconds(key) - HOLD_SLACK_SECONDS or not _may_work_portable(peer_id, key):
+		return
+	if stopping:
+		_set_portable(key, Generator.State.OFF, portable_health(key)) #(its damage stays)
+	else:
+		_set_portable(key, Generator.State.RUNNING, portable_max_health())
+
+
+func _may_work_portable(peer_id : int, key : String) -> bool:
+	if not player_of.is_valid():
+		return true
+	var player : Player = player_of.call(peer_id)
+	if player == null or not is_instance_valid(player) or not player.is_alive() or not can_work_portable(key, player):
+		return false
+	return (portables[key]["at"] as Vector2).distance_to(player.global_position) <= PORTABLE_REACH_PX * REACH_SLACK
+
+
+func _set_portable(key : String, state : int, health : float) -> void:
+	_apply_portable(key, state, health)
+	if not multiplayer.get_peers().is_empty():
+		_portable_changed.rpc(key, state, health)
+	_update_portable_work()
+
+
+func _apply_portable(key : String, state : int, health : float) -> void:
+	if not portables.has(key):
+		return
+	var was_running : bool = is_portable_running(key)
+	portables[key]["state"] = state
+	portables[key]["health"] = health
+	_recount()
+	if was_running != is_portable_running(key):
+		generator_switched.emit(key, portables[key]["at"], is_portable_running(key), is_portable_running(key))
+	portable_changed.emit(key)
+
+
+## Lobby: which portable generators are being started or repaired by hand now (heard, as for a facility generator).
+func _update_portable_work() -> void:
+	if not _active or not _is_lobby():
+		return
+	var now : Dictionary = {}
+	for peer_id : int in _portable_holds:
+		var hold : Dictionary = _portable_holds[peer_id]
+		if hold["stop"] or not portables.has(hold["key"]):
+			continue
+		match portable_state(hold["key"]):
+			Generator.State.OFF: now[hold["key"]] = Work.CRANK
+			Generator.State.DESTROYED: now[hold["key"]] = Work.REPAIR
+	for key : String in _portable_work.keys():
+		if not now.has(key):
+			_set_portable_work(key, Work.NONE)
+	for key : String in now:
+		if _portable_work.get(key, Work.NONE) != now[key]:
+			_set_portable_work(key, now[key])
+
+
+func _set_portable_work(key : String, work : Work) -> void:
+	_apply_portable_work(key, work)
+	if not multiplayer.get_peers().is_empty():
+		_portable_work_remote.rpc(key, work)
+
+
+func _apply_portable_work(key : String, work : Work, at : Vector2 = Vector2.INF) -> void:
+	if _portable_work.get(key, Work.NONE) == work:
+		return
+	if at == Vector2.INF:
+		if not portables.has(key):
+			return
+		at = portables[key]["at"]
+	if work == Work.NONE:
+		_portable_work.erase(key)
+	else:
+		_portable_work[key] = work
+	generator_worked.emit(key, at, work)
 
 
 # ------------------------------------------------------------------ counting, and switching off when short
@@ -485,7 +684,8 @@ func _recount() -> void:
 			_local[generator.region] = _local.get(generator.region, 0.0) + generator.supply()
 	for key : String in portables:
 		var portable : Dictionary = portables[key]
-		_local[portable["region"]] = _local.get(portable["region"], 0.0) + float(portable["output"])
+		if portable.get("state", Generator.State.RUNNING) == Generator.State.RUNNING:
+			_local[portable["region"]] = _local.get(portable["region"], 0.0) + float(portable["output"])
 	_load.clear()
 	for key : String in _loads:
 		var entry : Dictionary = _loads[key]
@@ -594,6 +794,34 @@ func _work_remote(index : int, work : int) -> void:
 func _generator_changed(index : int, state : int, health : float) -> void:
 	if _active:
 		_apply_generator(index, state, health)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _portable_hold_request(key : String, started : bool) -> void:
+	if _active and multiplayer.is_server():
+		_decide_portable_hold(multiplayer.get_remote_sender_id(), key, started)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _portable_finish_request(key : String) -> void:
+	if _active and multiplayer.is_server():
+		_decide_portable_finish(multiplayer.get_remote_sender_id(), key)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _portable_changed(key : String, state : int, health : float) -> void:
+	if not _active or state < Generator.State.OFF or state > Generator.State.DESTROYED:
+		return
+	if portables.has(key):
+		_apply_portable(key, state, health)
+	else:
+		_early_portables[key] = [state, health]
+
+
+@rpc("authority", "call_remote", "reliable")
+func _portable_work_remote(key : String, work : int) -> void:
+	if _active and work >= Work.NONE and work <= Work.REPAIR:
+		_apply_portable_work(key, work as Work)
 
 
 @rpc("authority", "call_remote", "reliable")

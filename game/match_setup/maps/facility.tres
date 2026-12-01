@@ -4,5 +4,5 @@
 
 [resource]
 script = ExtResource("1_option")
-display_name = "Facility"
+display_name = "Small"
 scene_path = "res://game/environment/facility_map.tscn"

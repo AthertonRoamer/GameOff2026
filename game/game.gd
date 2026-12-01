@@ -646,6 +646,17 @@ func public_roster() -> Array[Dictionary]:
 	return roster
 
 
+## The guards this peer has been told are secretly on the attackers' side (the imposters). Empty on a peer that is not told (a loyal guard, or an
+## intruder when intruders_know_attackers is off).
+func known_imposters() -> Array[int]:
+	var ids : Array[int] = []
+	for id : int in _roles:
+		var role : Role = role_assigner.role_at(_roles[id])
+		if role != null and not role.is_intruder() and _known_teams.get(id, Team.UNKNOWN) == Team.ATTACKERS:
+			ids.append(id)
+	return ids
+
+
 ## Deathmatch only. The node that counts kills and time, and what every peer does with its result.
 func _setup_deathmatch() -> void:
 	deathmatch = DeathmatchMode.new()
