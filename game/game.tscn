@@ -82,7 +82,10 @@ script = ExtResource("3_unloader")
 
 [node name="GameClock" type="Node" parent="." unique_id=1714341309]
 script = ExtResource("17_clock")
-end_hour = 12
+real_minutes = 7.0
+start_hour = 12
+start_period = 0
+end_hour = 6
 end_period = 0
 
 [node name="MatchDirector" type="Node" parent="." unique_id=621785788]

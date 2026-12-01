@@ -122,6 +122,11 @@ func test_window() -> void:
 
 	window.bind(relay, player, [I] as Array[int])
 	check(window.visible and window._header.visible and window._tabs[I].visible and window._tabs[I].text == "IMPOSTER" and not window._tabs[G].visible, "an intruder: the header says IMPOSTER only")
+	window.imposter_count = 2
+	check(window._tabs[I].text == "IMPOSTERS", "with two imposters: IMPOSTERS")
+	window.imposter_count = 0
+	check(window._tabs[I].text == "NO IMPOSTERS", "with none: NO IMPOSTERS")
+	window.imposter_count = 1
 	window.bind(relay, player, [G] as Array[int])
 	check(window._header.visible and window._tabs[G].visible and window._tabs[G].text == "GUARDS" and not window._tabs[I].visible, "a guard: the header says GUARDS only")
 	window.bind(relay, player, [G, I] as Array[int])

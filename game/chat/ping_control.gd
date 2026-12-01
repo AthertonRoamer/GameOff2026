@@ -78,7 +78,8 @@ func open(at : Vector2, screen_position : Vector2, channel : int = -1) -> void:
 	_at = at
 	_channel = channel if channel >= 0 else hud.chat.current_channel()
 	hud.chat.stop_typing()
-	_title.text = "PING TO %s" % hud.chat.channel_label(_channel)
+	var to : String = hud.chat.channel_label(_channel)
+	_title.text = "PING TO %s" % ("INTRUDERS" if to == "NO IMPOSTERS" else to) #(with no imposters, only intruders hear it)
 	_title.add_theme_color_override("font_color", Palette.TEXT)
 	_line.clear()
 	_line.placeholder_text = "A: label (optional)   R3: place" if Gamepad.using_pad else "Label (optional)"

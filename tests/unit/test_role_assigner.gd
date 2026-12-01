@@ -53,7 +53,7 @@ func _ready() -> void:
 	var all_ok : bool = true
 	var unique_ok : bool = true
 	var defender_ok : bool = true
-	for players in range(2, 8):
+	for players in range(2, 11):
 		for seed_value in 20:
 			rng.seed = seed_value
 			var assigner : RoleAssigner = make_assigner()
@@ -65,8 +65,9 @@ func _ready() -> void:
 			var guard_attackers : int = count_where(a, assigner, false, Team.ATTACKERS)
 			var defenders : int = count_where(a, assigner, false, Team.DEFENDERS)
 			var guards : int = players - assigner.intruder_count
-			var expected_attackers : int = 0 if players < assigner.min_players_for_attacking_guards else mini(1, guards - 1)
-			if a["roles"].size() != players or intruders != assigner.intruder_count or bad_intruders != 0 or guard_attackers != expected_attackers:
+			var wanted : int = 2 if players >= assigner.two_attacking_guards_min_players else 1 #(two imposters from 7 players)
+			var expected_attackers : int = 0 if players < assigner.min_players_for_attacking_guards else mini(wanted, guards - 1)
+			if a["roles"].size() != players or intruders != assigner.intruder_count or bad_intruders != 0 or guard_attackers != expected_attackers or assigner.attacking_guard_count_of(a) != expected_attackers:
 				all_ok = false
 				print("    players=%d seed=%d: %s" % [players, seed_value, a])
 			if defenders < 1:
@@ -77,7 +78,7 @@ func _ready() -> void:
 				if seen.has(role_index) and guards <= 4:
 					unique_ok = false
 				seen[role_index] = true
-	check(all_ok, "everyone gets a role, intruders are all attackers, one guard secretly attacks (from 4 players)")
+	check(all_ok, "everyone gets a role, intruders are all attackers, one guard secretly attacks from 4 players and two from 7 (and the count says so)")
 	var three_ok : bool = true
 	for seed_value in 20:
 		rng.seed = seed_value
@@ -88,6 +89,32 @@ func _ready() -> void:
 	check(three_ok, "three players: one intruder and two loyal guards, no secretly attacking guard")
 	check(unique_ok, "roles are unique while there are enough of them")
 	check(defender_ok, "at least one guard always defends")
+
+	#seven players, as the game sets it up (one intruder, imposters told about each other): two imposters, and the attackers all know who they are
+	var seven : RoleAssigner = make_assigner()
+	seven.intruder_count = 1
+	seven.attacking_guard_count = 1
+	seven.intruders_know_attackers = true
+	seven.attacking_guards_know_each_other = true
+	rng.seed = 7
+	var s : Dictionary = seven.assign(ids(7), rng)
+	var imposters : Array[int] = []
+	var the_intruder : int = -1
+	var a_loyal_guard : int = -1
+	for id : int in s["roles"]:
+		if seven.role_at(s["roles"][id]).is_intruder():
+			the_intruder = id
+		elif s["teams"][id] == Team.ATTACKERS:
+			imposters.append(id)
+		else:
+			a_loyal_guard = id
+	check(imposters.size() == 2 and seven.attacking_guard_count_of(s) == 2, "seven players: two imposters")
+	if imposters.size() == 2:
+		check(seven.teams_visible_to(the_intruder, s).has(imposters[0]) and seven.teams_visible_to(the_intruder, s).has(imposters[1]), "the intruder knows both")
+		check(seven.teams_visible_to(imposters[0], s).has(imposters[1]) and seven.teams_visible_to(imposters[1], s).has(imposters[0]), "the imposters know each other")
+		check(not seven.teams_visible_to(a_loyal_guard, s).has(imposters[0]) and not seven.teams_visible_to(a_loyal_guard, s).has(imposters[1]), "a loyal guard knows neither")
+	var six : Dictionary = seven.assign(ids(6), rng)
+	check(seven.attacking_guard_count_of(six) == 1, "six players: one imposter")
 
 	var assigner : RoleAssigner = make_assigner()
 	assigner.attacking_guard_count = 10

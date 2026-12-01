@@ -317,7 +317,7 @@ if ($Chat) {
 	foreach ($id in $reports.Keys) {
 		$r = $reports[$id]
 		if (@($r.got | Where-Object { $_ -match 'forged_' }).Count -gt 0) { "CHAT: a forged message reached player $id"; $ok = $false }
-		$wantHeader = if ($r.channels.Count -gt 1) { "true" } else { "false" }
+		$wantHeader = "true" #every chat window names its channel (an imposter has a tab for each)
 		if ($r.window -ne "true" -or $r.header -ne $wantHeader) { "CHAT: player $id window=$($r.window) header=$($r.header), expected window=true header=$wantHeader"; $ok = $false }
 		"CHAT: player $id on channels [$($r.channels -join ',')] got $($r.got.Count) messages, $($r.notices) notices, header=$($r.header)"
 	}

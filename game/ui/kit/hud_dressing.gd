@@ -24,6 +24,7 @@ func _process(delta : float) -> void:
 		(hud.get_node("InteractPrompt") as Label).self_modulate.a = 0.0
 		(hud.get_node("TargetLabel") as Label).self_modulate.a = 0.0
 		(hud.get_node("ClockLabel") as Label).self_modulate.a = 0.0
+		(hud.get_node("ShiftEndLabel") as Label).self_modulate.a = 0.0
 	queue_redraw()
 
 
@@ -76,6 +77,11 @@ func _clock() -> void:
 		draw_string(ShiftUI.title_font(), Vector2(x, window.position.y + 43.0), "8" if text[i] != ":" else " ", HORIZONTAL_ALIGNMENT_CENTER, cell, 24, Color(Palette.BACKUP, 0.1))
 		draw_string(ShiftUI.title_font(), Vector2(x, window.position.y + 43.0), text[i], HORIZONTAL_ALIGNMENT_CENTER, cell, 24, Palette.BACKUP)
 		x += cell
+	var ends : Label = hud.get_node("ShiftEndLabel")
+	if ends.visible and ends.text != "": #when the shift ends, on a small plate under the window
+		var plate : Rect2 = Rect2(window.position.x, window.end.y + 4.0, window.size.x, 20.0)
+		draw_style_box(_plate, plate)
+		draw_string(ShiftUI.title_font(), plate.position + Vector2(0.0, 14.0), ends.text, HORIZONTAL_ALIGNMENT_CENTER, plate.size.x, 10, Palette.BACKUP)
 
 
 func _target() -> void:
