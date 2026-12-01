@@ -29,7 +29,10 @@ func enter() -> void:
 		return
 	show_player(player.role, player.team, game.target_chooser.target)
 	var is_intruder : bool = player.role != null and player.role.is_intruder()
-	show_roster(game.public_roster(), multiplayer.get_unique_id(), game.known_imposters() if is_intruder else [] as Array[int])
+	var imposters : Array[int] = [] #(an intruder only: everyone else sees every guard alike)
+	if is_intruder:
+		imposters = game.known_imposters()
+	show_roster(game.public_roster(), multiplayer.get_unique_id(), imposters)
 	screen.visible = true
 	set_process(true)
 
