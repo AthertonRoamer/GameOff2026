@@ -1,35 +1,30 @@
 class_name RelicRoomsLayer
 extends MapLayer
 
-##The treasure rooms that held a relic when the match started, outlined in bright yellow. The list is set once (`rooms`, see MapScreen.mark_relic_rooms)
-##and is not changed when a relic is carried off, so the outline still shows where the relics were.
+##The rooms an artifact starts in, filled and outlined in bright yellow, and called "Relic room" under the mouse: exactly the rooms with an
+##ArtifactLocation node in them (FacilityMap.relic_rooms), so moving those nodes moves the yellow rooms. The rooms stay yellow once a relic is carried off.
 
 const COLOUR : Color = Color("#ffe14d")
 
 @export var width_px : float = 2.5 ## the outline's width on screen
 
-var rooms : Array[String] = [] : set = set_rooms ## the room ids to outline
+var _rooms : Array[String] = []
+var _rooms_of : FacilityMap #the map _rooms were worked out for
 
 
-func set_rooms(value : Array[String]) -> void:
-	rooms = value
-	queue_redraw()
+## The room ids shown in yellow.
+func rooms() -> Array[String]:
+	var map : FacilityMap = facility()
+	if map != _rooms_of or _rooms.is_empty(): #(again while empty: the map may not have read its layout yet)
+		_rooms_of = map
+		_rooms = map.relic_rooms() if map != null else [] as Array[String]
+	return _rooms
 
 
 func _draw() -> void:
 	if facility() == null:
 		return
-	var shown : Array[String] = rooms.duplicate()
-	for id : String in facility().rooms_of_kind("item"): #(every treasure room, whether or not a relic started in it)
-		if not shown.has(id):
-			shown.append(id)
-	var spots : Node = facility().get_node_or_null("ArtifactLocations") #(and every room with a place for a relic, whatever its kind)
-	if spots != null:
-		for spot : Node in spots.get_children():
-			var id : String = facility().room_at((spot as Node2D).position)
-			if id != "" and not shown.has(id):
-				shown.append(id)
-	for id : String in shown:
+	for id : String in rooms():
 		for rect : Rect2 in room_rects(id):
 			draw_rect(rect, Color(COLOUR, 0.22))
 			draw_rect(rect, COLOUR, false, px(width_px))
@@ -39,9 +34,7 @@ func icon_label(world : Vector2) -> String:
 	if facility() == null:
 		return ""
 	var id : String = facility().room_at(world)
-	if id == "":
-		return ""
-	if rooms.has(id) or facility().rooms_of_kind("item").has(id):
+	if id != "" and rooms().has(id):
 		return "Relic room"
 	return ""
 

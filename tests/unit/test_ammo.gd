@@ -155,16 +155,30 @@ func _ready() -> void:
 	check(not player.role.is_intruder() and hud.map_screen.exits_layer.highlighted == "", "a secretly attacking guard does not")
 	hud.map_screen.close()
 	player.role = role_before
-	#the relics' rooms: the treasure rooms the relics start in, and they stay outlined once a relic is taken
-	var placer : ArtifactPlacer = ArtifactPlacer.new()
-	add_child(placer)
-	hud.bind_relics(placer)
-	var treasure : String = level.facility.rooms_of_kind("item")[0]
-	var corridor : String = level.facility.rooms_of_kind("corridor")[0]
-	placer.placed.emit(PackedVector2Array([level.facility.to_global(level.facility.room_center_px(treasure)), level.facility.to_global(level.facility.room_center_px(corridor))]))
-	check(hud.map_screen.relic_rooms_layer.rooms == ([treasure] as Array[String]), "the treasure room with a relic is outlined, a relic outside a treasure room is not (%s)" % [hud.map_screen.relic_rooms_layer.rooms])
-	check(level.facility.rooms_of_kind("item").size() > 1 and not hud.map_screen.relic_rooms_layer.rooms.has(level.facility.rooms_of_kind("item")[1]), "an empty treasure room is not")
-	placer.free()
+	#the relics' rooms: yellow exactly where an ArtifactLocation is, worked out from the nodes
+	var facility : FacilityMap = level.facility
+	var spots : Array[Node] = facility.find_children("*", "Marker2D", true, false).filter(func(n : Node) -> bool: return n is ArtifactLocation)
+	var expected : Array[String] = []
+	for spot : Node in spots:
+		var id : String = facility.room_at(facility.to_local((spot as Node2D).global_position))
+		if id != "" and not expected.has(id):
+			expected.append(id)
+	var found : Array[String] = facility.relic_rooms()
+	found.sort()
+	expected.sort()
+	check(not spots.is_empty() and found == expected, "the relic rooms are the rooms with an artifact location (%s)" % [found])
+	hud.map_screen.open()
+	var layer : RelicRoomsLayer = hud.map_screen.relic_rooms_layer
+	var relic_room : String = expected[0]
+	check(layer.rooms().has(relic_room) and layer.icon_label(facility.room_center_px(relic_room)) == "Relic room", "the full map shows them, called relic rooms under the mouse")
+	var corridor : String = facility.rooms_of_kind("corridor")[0]
+	check(not layer.rooms().has(corridor) and layer.icon_label(facility.room_center_px(corridor)) == "", "a room with none is not")
+	var moved : Node2D = spots[0]
+	var was : Vector2 = moved.global_position
+	moved.global_position = facility.to_global(facility.room_center_px(corridor))
+	check(facility.relic_rooms().has(corridor), "moving an artifact location moves the relic room")
+	moved.global_position = was
+	hud.map_screen.close()
 	chooser.free()
 	inventory.set_items([pistol])
 	await get_tree().process_frame

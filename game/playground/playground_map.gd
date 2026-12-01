@@ -14,7 +14,6 @@ extends Node2D
 ##  --generator=1 holds E on the nearest generator until it starts and prints the power where the player stands (--mid=<png> takes a picture half way);
 ##  --map=1 opens the full map (as the map key does), zoomed out, before the picture.
 ##  --exit=<exit id> plays an intruder who knows that target exit (the full map outlines it).
-##  --relics=<room>,<room> outlines those rooms on the full map as if relics had started in them (only treasure rooms count).
 ##  --lights=<room>,<room> switches those rooms' ceiling lights on at the start (as the console would), and starts every generator so there is power for them.
 ##  --turrets=1 starts every generator and switches every turret on. --role=<name> plays that role (game/roles/<name>.tres): an intruder's (--role=infiltrator) is shot at.
 
@@ -82,11 +81,6 @@ func _ready() -> void:
 		add_child(chooser)
 		hud.bind_exit(chooser)
 		hud.map_screen.exit_needs_intruder = false #(the playground's player has no role)
-	if _args.has("relics"): #as if relics had been placed in these rooms at the start
-		var at : PackedVector2Array = PackedVector2Array()
-		for room : String in String(_args["relics"]).split(","):
-			at.append(facility.to_global(facility.room_center_px(room)))
-		hud.map_screen.mark_relic_rooms(at)
 	if _args.has("lights"):
 		for generator : Generator in level.power.generators: #(with no power they would be switched straight off again)
 			level.power.set_generator(generator, Generator.State.RUNNING)

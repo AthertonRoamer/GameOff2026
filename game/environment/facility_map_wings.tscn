@@ -1256,7 +1256,6 @@ script = ExtResource("rect_script")
 [node name="na_records" type="Node2D" parent="Rooms" unique_id=640226825]
 script = ExtResource("3_room")
 display_name = "Annex Records"
-kind = 2
 region = &"north"
 spawns_items = true
 
@@ -2082,7 +2081,7 @@ script = ExtResource("91_intruder_spawn")
 [node name="ArtifactLocations" type="Node2D" parent="." unique_id=1613774194]
 
 [node name="NorthArmoryArtifact" type="Marker2D" parent="ArtifactLocations" unique_id=1545452515]
-position = Vector2(3030, 1446)
+position = Vector2(4333, 1748)
 script = ExtResource("7_loc")
 
 [node name="NorthEvidenceArtifact" type="Marker2D" parent="ArtifactLocations" unique_id=1697467039]
@@ -2098,11 +2097,11 @@ position = Vector2(3646, 4526)
 script = ExtResource("7_loc")
 
 [node name="WestVaultArtifact" type="Marker2D" parent="ArtifactLocations" unique_id=832069414]
-position = Vector2(1358, 2590)
+position = Vector2(1380, 3428)
 script = ExtResource("7_loc")
 
 [node name="WestRecordsArtifact" type="Marker2D" parent="ArtifactLocations" unique_id=578913859]
-position = Vector2(2150, 2590)
+position = Vector2(2160, 2582)
 script = ExtResource("7_loc")
 
 [node name="AmmoLocations" type="Node2D" parent="." unique_id=1129225725]
@@ -5076,7 +5075,8 @@ position = Vector2(2546, 2590)
 [node name="TurretNorthArmory" parent="Props" unique_id=2007872737 instance=ExtResource("wings_turret")]
 light_mask = 4
 texture_filter = 4
-position = Vector2(3300, 1617)
+position = Vector2(4078, 1614)
+rotation = 3.102662
 facing_degrees = 212.0
 
 [node name="TurretNorthEvidence" parent="Props" unique_id=1571906117 instance=ExtResource("wings_turret")]
@@ -5100,7 +5100,8 @@ facing_degrees = 150.0
 [node name="TurretWestVault" parent="Props" unique_id=874513824 instance=ExtResource("wings_turret")]
 light_mask = 4
 texture_filter = 4
-position = Vector2(1540, 2321)
+position = Vector2(1195, 3635)
+rotation = -2.9161582
 facing_degrees = 124.0
 
 [node name="TurretWestRecords" parent="Props" unique_id=410583617 instance=ExtResource("wings_turret")]

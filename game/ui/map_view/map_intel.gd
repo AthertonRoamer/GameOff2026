@@ -18,7 +18,6 @@ var power : PowerGrid
 var control : FacilityControl
 var abilities : AbilityControl
 var exit_chooser : DesignatedExitChooser
-var relic_rooms : Array[String] = []
 var pings : Array[Dictionary] = [] #oldest first: {"channel", "sender", "at" (world), "label", "born" (msec)}
 
 
@@ -26,11 +25,18 @@ func _ready() -> void:
 	add_to_group(GROUP)
 
 
-func add_ping(channel : int, sender : String, at : Vector2, label : String) -> void:
+## Adds a ping. One from the same player on the same channel at the very same spot is that ping again with a new label (PingControl labels a ping it
+## has placed by sending it again): it takes the old one's place. Returns whether the ping is a new one.
+func add_ping(channel : int, sender : String, at : Vector2, label : String) -> bool:
 	var own : Array[Dictionary] = pings.filter(func(p : Dictionary) -> bool: return p["sender"] == sender and p["channel"] == channel)
+	var same : Array[Dictionary] = own.filter(func(p : Dictionary) -> bool: return (p["at"] as Vector2).is_equal_approx(at))
+	for old : Dictionary in same:
+		pings.erase(old)
+		own.erase(old)
 	while own.size() >= pings_per_player:
 		pings.erase(own.pop_front())
 	pings.append({"channel": channel, "sender": sender, "at": at, "label": label, "born": Time.get_ticks_msec()})
+	return same.is_empty()
 
 
 func request_ping(at : Vector2, screen_position : Vector2) -> void:
@@ -64,9 +70,6 @@ func apply(view : FacilityMapView) -> void:
 				var target : String = exit_chooser.designated if intruder and exit_chooser != null else ""
 				if exits.highlighted != target:
 					exits.highlighted = target
-		elif layer is RelicRoomsLayer:
-			if (layer as RelicRoomsLayer).rooms != relic_rooms:
-				(layer as RelicRoomsLayer).rooms = relic_rooms
 		elif layer is VentsLayer:
 			if not (layer as VentsLayer).interactive and abilities != null:
 				(layer as VentsLayer).vents = abilities.vents
