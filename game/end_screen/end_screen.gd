@@ -5,8 +5,7 @@ extends CanvasLayer
 
 const WIN_COLOR : Color = Palette.BACKUP
 const LOSE_COLOR : Color = Palette.ALARM
-const DEFENDER_COLOR : Color = Palette.OK
-const ATTACKER_COLOR : Color = Palette.WARM
+const STAMP_COLOR : Color = Palette.MUTED
 
 @onready var title_label : Label = $Center/Box/Title
 @onready var reason_label : Label = $Center/Box/Reason
@@ -34,6 +33,9 @@ func show_result(reason : int, roster : Array, local_id : int, seconds : float) 
 		title_label.text = "Victory" if own_team == winner else "Defeat"
 		title_label.add_theme_color_override("font_color", WIN_COLOR if own_team == winner else LOSE_COLOR)
 	reason_label.text = "%s win. %s" % [Team.name_of(winner), MatchDirector.describe(reason)]
+	var card : ShiftCard = get_node_or_null("Card")
+	if card != null:
+		card.set_stamp("CASE CLOSED" if winner == Team.DEFENDERS else "BREACHED", STAMP_COLOR)
 	_seconds_left = seconds
 	_show_countdown()
 	visible = true
@@ -73,7 +75,7 @@ func _make_roster_line(entry : Dictionary) -> Label:
 	var line : Label = Label.new()
 	line.text = "%s  -  %s  -  %s" % [entry["name"], entry["role"], Team.name_of(entry["team"])]
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	line.add_theme_color_override("font_color", ATTACKER_COLOR if entry["team"] == Team.ATTACKERS else DEFENDER_COLOR)
+	line.add_theme_color_override("font_color", Palette.TEXT)
 	line.add_theme_color_override("font_outline_color", Palette.VOID)
 	line.add_theme_constant_override("outline_size", 6)
 	line.add_theme_font_size_override("font_size", 18)

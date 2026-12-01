@@ -40,4 +40,4 @@ func _draw() -> void:
 		var text_size : Vector2 = font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
 		var text_at : Vector2 = Vector2(clampf(at.x - text_size.x / 2.0, 6.0, maxf(size.x - text_size.x - 6.0, 6.0)), at.y - 18.0 if at.y > edge_margin + 24.0 else at.y + 34.0)
 		draw_string_outline(font, text_at, caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6, Palette.VOID)
-		draw_string(font, text_at, caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, colour)
+		draw_string(font, text_at, caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Palette.TEXT)

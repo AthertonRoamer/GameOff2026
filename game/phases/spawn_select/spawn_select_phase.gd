@@ -29,6 +29,7 @@ func _ready() -> void:
 	screen.visible = false
 	set_process(false)
 	spawn_layer.room_clicked.connect(_on_room_clicked)
+	map.add_to_group(Gamepad.POINTER_GROUP) #(a pad gets a cursor on the map while it is up)
 	_rng.randomize()
 
 
@@ -47,7 +48,7 @@ func enter() -> void:
 	exits_layer.highlighted = game.exit_chooser.designated
 	map.facility = game.level.facility
 	legend_label.text = _legend(kind, exits_layer.highlighted != "")
-	status_label.text = "Click a room to start there."
+	status_label.text = "%s a room to start there." % ("Press A on" if Gamepad.using_pad else "Click")
 	screen.visible = true
 	set_process(true)
 	_frame_rooms.call_deferred(kind) #once the screen has been laid out
@@ -128,7 +129,7 @@ func picks() -> Dictionary:
 
 func _on_room_clicked(room_id : String) -> void:
 	spawn_layer.own_pick = room_id #shown at once; the lobby's answer confirms it
-	status_label.text = "You will start in the %s. Click another room to change." % game.level.facility.rooms[room_id]["name"]
+	status_label.text = "You will start in the %s. %s another room to change." % [game.level.facility.rooms[room_id]["name"], "Press A on" if Gamepad.using_pad else "Click"]
 	if _is_lobby():
 		decide_pick(_local_id(), room_id)
 	else:
@@ -174,7 +175,7 @@ static func _legend(kind : int, sees_exit : bool) -> String:
 		colour_names[kind], SpawnRoomMarker.name_of(kind).to_upper(), colour_names[other], SpawnRoomMarker.name_of(other).to_upper()]
 	if sees_exit:
 		text += "  The green exit is the one you must escape through."
-	return text + "  Drag to scroll, wheel to zoom."
+	return text + ("  Right stick to scroll, LT / RT to zoom." if Gamepad.using_pad else "  Drag to scroll, wheel to zoom.")
 
 
 func _process(_delta : float) -> void:

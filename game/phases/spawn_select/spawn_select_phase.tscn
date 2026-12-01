@@ -1,6 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/phases/spawn_select/spawn_select_phase.gd" id="1_phase"]
+[ext_resource type="Script" path="res://game/ui/kit/shift_style.gd" id="style"]
+[ext_resource type="Script" path="res://game/ui/kit/shift_card.gd" id="card"]
+[ext_resource type="FontFile" path="res://game/ui/fonts/ChakraPetch-Bold.ttf" id="bold"]
 [ext_resource type="Script" path="res://game/ui/map_view/facility_map_view.gd" id="2_view"]
 [ext_resource type="Script" path="res://game/ui/map_view/layers/rooms_layer.gd" id="3_rooms"]
 [ext_resource type="Script" path="res://game/ui/map_view/layers/doors_layer.gd" id="4_doors"]
@@ -14,6 +17,14 @@
 [ext_resource type="Script" path="res://game/ui/map_view/layers/pings_layer.gd" id="map_pings"]
 [ext_resource type="Script" path="res://game/ui/map_view/layers/region_names_layer.gd" id="map_region_names"]
 [ext_resource type="Script" path="res://game/ui/map_view/layers/turrets_layer.gd" id="map_turrets"]
+
+[sub_resource type="StyleBox" id="sign"]
+script = ExtResource("style")
+content_margin_left = 18.0
+content_margin_top = 2.0
+content_margin_right = 18.0
+content_margin_bottom = 3.0
+kind = 10
 
 [node name="SpawnSelectPhase" type="Node"]
 script = ExtResource("1_phase")
@@ -31,6 +42,15 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0.02745098, 0.03529412, 0.047058824, 1)
+
+[node name="Card" type="Control" parent="Screen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("card")
+around = NodePath("../Margin/Box/Map")
+padding = Vector2(12, -2)
 
 [node name="Margin" type="MarginContainer" parent="Screen"]
 anchors_preset = 15
@@ -51,7 +71,12 @@ theme_override_constants/separation = 10
 
 [node name="Title" type="Label" parent="Screen/Margin/Box"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
+theme_override_fonts/font = ExtResource("bold")
+theme_override_font_sizes/font_size = 28
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(1, 0.8235, 0.4784, 1)
+theme_override_constants/outline_size = 0
+theme_override_styles/normal = SubResource("sign")
 text = "CHOOSE WHERE TO START"
 horizontal_alignment = 1
 

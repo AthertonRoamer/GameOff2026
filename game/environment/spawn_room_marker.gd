@@ -11,7 +11,7 @@ extends Marker2D
 enum Kind { GUARD, INTRUDER }
 
 const KIND_NAMES : Array[String] = ["guard", "intruder"]
-const COLOURS : Array[Color] = [Color("#4f8ff0"), Color("#e5484d")] #guard blue, intruder red
+const COLOURS : Array[Color] = [Color("#7f93ad"), Color("#c9584a")] #guard blue, intruder red
 const LETTERS : Array[String] = ["G", "I"]
 const ICON_RADIUS : float = 16.0
 

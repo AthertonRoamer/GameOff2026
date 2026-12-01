@@ -1,4 +1,4 @@
-"""Night Shift sprite renderer: Mixamo X Bot dressed per role, Palette A, cel-shaded with ink outlines.
+"""Lockdown sprite renderer: Mixamo X Bot dressed per role, Palette A, cel-shaded with ink outlines.
 
 Renders three kinds of sprite, all top-down with the character facing up:
   legs_*   bottom layer, rotates to movement direction

@@ -4,7 +4,7 @@ extends MapLayer
 ##The rooms an artifact starts in, filled and outlined in bright yellow, and called "Relic room" under the mouse: exactly the rooms with an
 ##ArtifactLocation node in them (FacilityMap.relic_rooms), so moving those nodes moves the yellow rooms. The rooms stay yellow once a relic is carried off.
 
-const COLOUR : Color = Color("#ffe14d")
+const COLOUR : Color = Color("#e8c978")
 
 @export var width_px : float = 2.5 ## the outline's width on screen
 

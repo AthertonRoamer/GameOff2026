@@ -9,7 +9,7 @@
 [resource]
 script = ExtResource("1_role")
 role_name = "Medic"
-color = Color(1, 0.45, 0.75, 1)
+color = Color(0.7686, 0.5333, 0.6039, 1)
 description = "Can revive fallen players, and can make a dose of medicine every minute (hold Q when the bar is full): choose it and hold E to get half your health back."
 skin = "medic"
 portrait = ExtResource("9_portrait")

@@ -67,6 +67,10 @@ var _slot_pressed : int = -1
 var _scroll : int = 0
 
 
+func _enter_tree() -> void:
+	add_to_group(Gamepad.INPUT_GROUP) #(the pad's aim and reticle find the local player's input by it)
+
+
 func _input(event : InputEvent) -> void:
 	if not active or typing or not event.is_pressed() or event.is_echo():
 		return
@@ -77,9 +81,9 @@ func _input(event : InputEvent) -> void:
 		if event.is_action("inventory_slot_%d" % (i + 1)):
 			_slot_pressed = i
 	if event.is_action("inventory_scroll_up"):
-		_scroll = -1
+		_scroll -= 1
 	elif event.is_action("inventory_scroll_down"):
-		_scroll = 1
+		_scroll += 1
 
 
 func _took_press(action : StringName) -> int:
@@ -89,9 +93,11 @@ func _took_press(action : StringName) -> int:
 
 
 func _gather() -> void:
-	var on : bool = active and not typing
+	var pad : bool = Gamepad.using_pad
+	var on : bool = active and not typing and not (pad and Gamepad.pointer_screen() != null) #(the pad's sticks work the map's cursor while a map is up)
 	movement = Input.get_vector("player_left", "player_right", "player_up", "player_down") if on else Vector2.ZERO
-	aim = (get_parent() as Node2D).get_global_mouse_position() if on or (look_only and not typing) else aim
+	if on or (look_only and not typing):
+		aim = Gamepad.aim_from((get_parent() as Node2D).global_position) if pad else (get_parent() as Node2D).get_global_mouse_position()
 	use_item = on and Input.is_action_pressed("player_use_active_item")
 	run = on and Input.is_action_pressed("player_run")
 	sneak = on and Input.is_action_pressed("player_sneak")
@@ -100,8 +106,12 @@ func _gather() -> void:
 	var flashlights : int = _took_press(&"player_flashlight")
 	holster = on and holsters > 0
 	reload = on and reloads > 0
+	#the wheel and LB / RB are sent as the slot they land on, not "one over": a step that is re-run (rollback) or repeated for a late input moved one too many
+	var inventory : Inventory = get_parent().get("inventory") as Inventory
+	if _slot_pressed < 0 and _scroll != 0 and inventory != null:
+		_slot_pressed = wrapi(inventory.active_slot + _scroll, 0, Inventory.SLOT_COUNT)
 	slot_select = _slot_pressed if on else -1
-	slot_delta = _scroll if on else 0
+	slot_delta = 0
 	_slot_pressed = -1
 	_scroll = 0
 	interacting = at_console

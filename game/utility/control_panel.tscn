@@ -34,7 +34,7 @@ occluder_light_mask = 32
 
 [node name="Light" type="PointLight2D" parent="."]
 position = Vector2(0, 20)
-color = Color(0.43529412, 0.827451, 0.9098039, 1)
+color = Color(0.7961, 0.7647, 0.651, 1)
 energy = 0.55
 texture = SubResource("GradientTexture2D_glow")
 texture_scale = 1.78

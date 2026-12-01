@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://game/player_hud/player_hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://game/audio/sound_cue.gd" id="2_cue"]
+[ext_resource type="Script" path="res://game/ui/kit/hud_dressing.gd" id="dressing"]
 [ext_resource type="Script" path="res://game/ui/map_view/minimap.gd" id="3_minimap"]
 [ext_resource type="Script" path="res://game/ui/map_view/layers/doors_layer.gd" id="20_mini_doors"]
 [ext_resource type="Script" path="res://game/ui/map_view/layers/consoles_layer.gd" id="21_mini_consoles"]
@@ -34,12 +35,16 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("2_cue")
 
+[node name="Dressing" type="Control" parent="." node_paths=PackedStringArray("hud")]
+script = ExtResource("dressing")
+hud = NodePath("..")
+
 [node name="HealthBar" type="ProgressBar" parent="."]
 anchors_preset = 0
-offset_left = 16.0
-offset_top = 16.0
-offset_right = 216.0
-offset_bottom = 40.0
+offset_left = 48.0
+offset_top = 18.0
+offset_right = 220.0
+offset_bottom = 38.0
 value = 100.0
 show_percentage = false
 
@@ -97,7 +102,7 @@ stretch_mode = 5
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
-theme_override_colors/font_color = Color(0.9490196, 0.70980394, 0.26666668, 1)
+theme_override_colors/font_color = Color(0.9059, 0.8902, 0.8471, 1)
 theme_override_colors/font_outline_color = Color(0.023529412, 0.03137255, 0.047058824, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 13
@@ -113,7 +118,7 @@ stretch_mode = 5
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
-theme_override_colors/font_color = Color(0.9490196, 0.70980394, 0.26666668, 1)
+theme_override_colors/font_color = Color(0.9059, 0.8902, 0.8471, 1)
 theme_override_colors/font_outline_color = Color(0.023529412, 0.03137255, 0.047058824, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 13
@@ -129,7 +134,7 @@ stretch_mode = 5
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
-theme_override_colors/font_color = Color(0.9490196, 0.70980394, 0.26666668, 1)
+theme_override_colors/font_color = Color(0.9059, 0.8902, 0.8471, 1)
 theme_override_colors/font_outline_color = Color(0.023529412, 0.03137255, 0.047058824, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 13
@@ -145,7 +150,7 @@ stretch_mode = 5
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
-theme_override_colors/font_color = Color(0.9490196, 0.70980394, 0.26666668, 1)
+theme_override_colors/font_color = Color(0.9059, 0.8902, 0.8471, 1)
 theme_override_colors/font_outline_color = Color(0.023529412, 0.03137255, 0.047058824, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 13
@@ -163,7 +168,7 @@ offset_right = 200.0
 offset_bottom = -154.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_colors/font_color = Color(0.898, 0.2824, 0.302, 1)
+theme_override_colors/font_color = Color(0.7882, 0.3451, 0.2902, 1)
 theme_override_colors/font_outline_color = Color(0.023529412, 0.03137255, 0.047058824, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 16
@@ -199,7 +204,7 @@ offset_top = 54.0
 offset_right = -16.0
 offset_bottom = 140.0
 grow_horizontal = 0
-theme_override_colors/font_color = Color(0.9490196, 0.70980394, 0.26666668, 1)
+theme_override_colors/font_color = Color(0.9059, 0.8902, 0.8471, 1)
 theme_override_colors/font_outline_color = Color(0.023529412, 0.03137255, 0.047058824, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 18
@@ -207,9 +212,9 @@ horizontal_alignment = 2
 
 [node name="StaminaBar" type="ProgressBar" parent="."]
 anchors_preset = 0
-offset_left = 16.0
-offset_top = 46.0
-offset_right = 216.0
+offset_left = 48.0
+offset_top = 45.0
+offset_right = 220.0
 offset_bottom = 54.0
 value = 100.0
 show_percentage = false
@@ -224,7 +229,7 @@ offset_top = -92.0
 offset_right = 216.0
 offset_bottom = -68.0
 grow_vertical = 0
-theme_override_colors/font_color = Color(0.9490196, 0.70980394, 0.26666668, 1)
+theme_override_colors/font_color = Color(0.9059, 0.8902, 0.8471, 1)
 theme_override_colors/font_outline_color = Color(0.023529412, 0.03137255, 0.047058824, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 18
@@ -341,9 +346,14 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-border_color = Color(0.2, 0.25, 0.3, 1)
+border_color = Color(0.2784, 0.2667, 0.2275, 1)
 border_width = 2.0
 editor_only = false
+
+[node name="DressingOver" type="Control" parent="." node_paths=PackedStringArray("hud")]
+script = ExtResource("dressing")
+hud = NodePath("..")
+over = true
 
 [node name="ChatLayer" type="CanvasLayer" parent="."]
 layer = 12

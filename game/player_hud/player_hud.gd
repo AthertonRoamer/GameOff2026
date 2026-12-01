@@ -30,26 +30,20 @@ var _player : Player
 var _slot_panels : Array[PanelContainer] = []
 var _slot_counts : Array[Label] = [] #the supply on the ammo's slot
 var _slot_icons : Array[TextureRect] = []
-var _normal_style : StyleBoxFlat
-var _active_style : StyleBoxFlat
-var _fill_style : StyleBoxFlat #the health bar's fill: the accent, alarm red when low
-var _stamina_fill : StyleBoxFlat #the stamina bar's: pale, alarm red while winded
+var _normal_style : ShiftStyle
+var _active_style : ShiftStyle
+var _fill_style : ShiftStyle #the health bar's fill: the accent, alarm red when low
+var _stamina_fill : ShiftStyle #the stamina bar's: pale, alarm red while winded
 var _inventory : Inventory
 var _abilities : AbilityControl #the medic's next dose of medicine (bind_medicine)
 var _medicine_bar : ProgressBar
 var _medicine_label : Label
-var _medicine_fill : StyleBoxFlat
+var _medicine_fill : ShiftStyle
 
 
 func _ready() -> void:
-	_normal_style = StyleBoxFlat.new() #a slot is a dark panel, and the selected one has the accent's border
-	_normal_style.bg_color = Color(Palette.SHADOW, 0.8)
-	_normal_style.border_color = Palette.PANEL_LINE
-	_normal_style.set_border_width_all(2)
-	_active_style = StyleBoxFlat.new()
-	_active_style.bg_color = Palette.DEEP
-	_active_style.border_color = Palette.BACKUP
-	_active_style.set_border_width_all(2)
+	_normal_style = ShiftStyle.make(ShiftStyle.Kind.SLOT, 7.0) #a pouch on the belt, and the one in the hand
+	_active_style = ShiftStyle.make(ShiftStyle.Kind.SLOT_ON, 7.0)
 	_fill_style = health_bar.get_theme_stylebox("fill").duplicate()
 	health_bar.add_theme_stylebox_override("fill", _fill_style)
 
@@ -115,7 +109,7 @@ func _process(_delta : float) -> void:
 	ammo_label.visible = gun != null
 	if gun != null:
 		ammo_label.text = "RELOADING" if _inventory.is_reloading() else "%d / %d" % [_inventory.magazine, _inventory.reserve_now()]
-		ammo_label.add_theme_color_override("font_color", Palette.ALARM if _inventory.magazine <= 0 else Palette.BACKUP)
+		ammo_label.add_theme_color_override("font_color", Palette.ALARM if _inventory.magazine <= 0 else Palette.TEXT)
 	for i in _slot_counts.size():
 		_slot_counts[i].text = str(_inventory.reserve_now()) if i < _inventory.slots.size() and _inventory.slots[i] is AmmoItem else ""
 
@@ -129,10 +123,10 @@ func bind_medicine(abilities : AbilityControl) -> void:
 	_medicine_bar.max_value = 1.0
 	_medicine_bar.step = 0.0
 	_medicine_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_medicine_bar.position = Vector2(stamina_bar.offset_left, stamina_bar.offset_bottom + 8.0)
+	_medicine_bar.position = Vector2(stamina_bar.offset_left, stamina_bar.offset_bottom + 18.0)
 	_medicine_bar.size = Vector2(stamina_bar.offset_right - stamina_bar.offset_left, 8.0)
-	_medicine_fill = (stamina_bar.get_theme_stylebox("fill") as StyleBoxFlat).duplicate() if stamina_bar.get_theme_stylebox("fill") is StyleBoxFlat else StyleBoxFlat.new()
-	_medicine_fill.bg_color = Color("#ff73bf") #the medic's pink
+	_medicine_fill = ShiftStyle.make(ShiftStyle.Kind.SEGMENTS)
+	_medicine_fill.bg_color = Color("#c4889a") #the medic's pink
 	_medicine_bar.add_theme_stylebox_override("fill", _medicine_fill)
 	_medicine_bar.visible = false
 	add_child(_medicine_bar)

@@ -32,6 +32,7 @@ Network="*uid://bicdyfsswgj06"
 PixelArt="*res://game/effects/pixel_art.gd"
 WarmUp="*res://game/warm_up.gd"
 ConnectionStatus="*res://game/net/connection_status.tscn"
+Gamepad="*res://game/input/gamepad.gd"
 
 [display]
 

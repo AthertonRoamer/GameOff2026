@@ -20,7 +20,7 @@ enum Function { NONE, CAMERAS, DOORS, LIGHTS, GENERATOR, TURRETS, POWER }
 
 const KIND_NAMES : Array[String] = ["corridor", "utility", "item", "office", "exterior_room", "outdoor", "exit"]
 const FUNCTION_NAMES : Array[String] = ["", "cameras", "doors", "lights", "generator", "turrets", "power"]
-const KIND_COLOURS : Array[Color] = [Color("#8aa0b8"), Color("#6fd3e8"), Color("#c9a0ff"), Color("#9ad1a0"), Color("#f2b544"), Color("#7a7f88"), Color("#4ade80")]
+const KIND_COLOURS : Array[Color] = [Color("#98968a"), Color("#b9b199"), Color("#a58592"), Color("#8c9f7c"), Color("#cfa24f"), Color("#7c7f86"), Color("#9db270")]
 const TILE : int = FacilityTileSet.TILE
 
 @export var display_name : String = "" : set = _set_display_name

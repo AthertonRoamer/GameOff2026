@@ -292,7 +292,7 @@ func _deploy_intruders() -> void:
 ## A wing got power or lost it: said in everyone's chat, once play has begun.
 func _announce_power(region : String, powered : bool) -> void:
 	if started and not end_screen.visible:
-		player_hud.chat.alert("%s: power is %s" % [level.facility.region_name(region).to_upper(), "ON" if powered else "DOWN"], Palette.BACKUP if powered else Palette.ALARM)
+		player_hud.chat.alert("%s: power is %s" % [level.facility.region_name(region).to_upper(), "ON" if powered else "DOWN"], Palette.TEXT if powered else Palette.ALARM)
 
 
 ## Every player who is in the world: not an intruder still waiting to deploy. Dead bodies are in it. What sees, hits or senses players uses this.
@@ -681,7 +681,7 @@ func _on_deathmatch_finished(table : Array) -> void:
 	var lines : Array = []
 	for i in table.size():
 		var entry : Dictionary = table[i]
-		lines.append({"text": "%d. %s  -  %d kills" % [i + 1, entry["name"], entry["kills"]], "color": Palette.BACKUP if winners.any(func(w : Dictionary) -> bool: return w["id"] == entry["id"]) else Palette.PANEL_LINE})
+		lines.append({"text": "%d. %s  -  %d kills" % [i + 1, entry["name"], entry["kills"]], "color": Palette.BACKUP if winners.any(func(w : Dictionary) -> bool: return w["id"] == entry["id"]) else Palette.TEXT})
 	end_screen.show_custom(title, EndScreen.WIN_COLOR if won else EndScreen.LOSE_COLOR, reason, lines, deathmatch.results_seconds)
 
 

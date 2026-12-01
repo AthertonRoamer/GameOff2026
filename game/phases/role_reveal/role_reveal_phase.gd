@@ -5,8 +5,8 @@ extends MatchPhase
 ##to do. Beside it, who's who: every player's role, with the intruder set apart. Roles are public; teams are not, so a secretly attacking guard is listed as
 ##an ordinary guard and a secret team stays secret. Display only: it lasts its full duration.
 
-const ATTACKER_COLOR : Color = Palette.WARM
-const DEFENDER_COLOR : Color = Palette.OK
+const ATTACKER_COLOR : Color = Palette.ALARM
+const DEFENDER_COLOR : Color = Palette.TEXT
 
 @onready var screen : CanvasLayer = $Screen
 @onready var portrait_rect : TextureRect = $Screen/Center/Box/Portrait
@@ -41,7 +41,7 @@ func exit() -> void:
 ##Fills the screen for this role and team (public for the tests).
 func show_player(role : Role, team : int, target : Artifact = null) -> void:
 	role_label.text = role.role_name.to_upper() if role != null else "NO ROLE"
-	role_label.add_theme_color_override("font_color", role.color if role != null else Palette.TEXT)
+	role_label.add_theme_color_override("font_color", Palette.TEXT)
 	portrait_rect.texture = role.portrait if role != null else null
 	portrait_rect.visible = portrait_rect.texture != null
 	description_label.text = role.description if role != null else ""
@@ -61,11 +61,11 @@ func show_roster(roster : Array[Dictionary], own_id : int = 0) -> void:
 		var group : Array = roster.filter(func(entry : Dictionary) -> bool: return (entry["role"] as Role).is_intruder() == intruders)
 		if group.is_empty():
 			continue
-		_add_roster_line(("INTRUDERS" if group.size() > 1 else "INTRUDER") if intruders else "GUARDS", ATTACKER_COLOR if intruders else DEFENDER_COLOR, 18)
+		_add_roster_line(("INTRUDERS" if group.size() > 1 else "INTRUDER") if intruders else "GUARDS", ATTACKER_COLOR if intruders else Palette.MUTED, 18)
 		for entry : Dictionary in group:
 			var role : Role = entry["role"]
 			var you : String = " (you)" if entry["id"] == own_id else ""
-			_add_roster_line("%s%s  -  %s" % [entry["name"], you, role.role_name], role.color, 15)
+			_add_roster_line("%s%s  -  %s" % [entry["name"], you, role.role_name], Palette.TEXT, 15)
 
 
 func _add_roster_line(text : String, colour : Color, font_size : int) -> void:

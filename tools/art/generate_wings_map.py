@@ -512,7 +512,7 @@ for rid in ARTIFACTS:
     cx, cy = centre(rid)
     dr.regular_polygon((OX + cx * S, OY + cy * S + 12, 5), 4, fill="#c9a0ff")
 lx = (x1 - x0) * S + 40
-for i, t in enumerate(["NIGHT SHIFT - campus plan", "", "1 m = %d px" % S, "", "S  guard spawn room", "E  intruder entrance", "X  extract room", "D  wing door panel", "<> artifact spot", "white bar: a door",
+for i, t in enumerate(["LOCKDOWN - campus plan", "", "1 m = %d px" % S, "", "S  guard spawn room", "E  intruder entrance", "X  extract room", "D  wing door panel", "<> artifact spot", "white bar: a door",
                        "", "room kind:", "blue-grey corridor", "cyan utility / console", "violet item room", "green office", "amber exterior room", "grey outdoors"]):
     dr.text((lx, 20 + i * 16), t, fill="#e7e3d8")
 os.makedirs(os.path.dirname(OUT_PLAN), exist_ok=True)

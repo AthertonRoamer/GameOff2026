@@ -5,7 +5,7 @@ extends Node2D
 ##living player within range_px who is moving faster than a sneak shows as a blip where they were, all the way round and through walls, fading over blip_seconds.
 ##Someone standing still or sneaking does not show. Drawn on a layer of its own over the darkness. Only this peer's picture: nobody is told.
 
-const BLIP_COLOUR : Color = Color("#58f08a")
+const BLIP_COLOUR : Color = Color("#b0c47c")
 
 @export_range(1.0, 30.0, 0.5, "suffix:s") var pulse_seconds : float = 3.0
 @export_range(100.0, 3000.0, 10.0, "suffix:px") var range_px : float = 700.0
@@ -31,7 +31,7 @@ func _ready() -> void:
 	_label.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	_label.position = Vector2(16.0, -128.0)
 	_label.add_theme_font_size_override("font_size", 14)
-	_label.modulate = BLIP_COLOUR
+	_label.modulate = Palette.TEXT
 	_label.visible = false
 	hud.add_child(_label)
 

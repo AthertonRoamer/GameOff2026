@@ -4,7 +4,7 @@ extends MapLayer
 ##The pings (MapIntel.pings): a marker in the colour of the channel it was sent on (green guards, red intruders), with the sender's name and its label ("Ann - here"), or just the name if it has none.
 ##With `clamp_to_view` (the minimap) a ping outside the map's window sits on its edge, so it still shows which way it is.
 
-const COLOURS : Array[Color] = [Color("#3ddc6a"), Color("#ff3b3b")] #by ChatRules.Channel, as the chat's tabs
+const COLOURS : Array[Color] = [Color("#94a9c4"), Color("#c9584a")] #by ChatRules.Channel, as the chat's tabs
 
 @export var size_px : float = 7.0 ## the marker's radius on screen
 @export var font_size : int = 12
@@ -48,7 +48,7 @@ func _draw() -> void:
 		if inside:
 			var text_at : Vector2 = at - Vector2(0.0, px(size_px + 9.0))
 			draw_label(text_at + Vector2.ONE * px(1.0), caption(ping), font_size, Palette.VOID, 200.0)
-			draw_label(text_at, caption(ping), font_size, colour, 200.0)
+			draw_label(text_at, caption(ping), font_size, Palette.TEXT, 200.0)
 
 
 func icon_label(world : Vector2) -> String:

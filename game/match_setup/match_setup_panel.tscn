@@ -1,12 +1,29 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/match_setup/match_setup_panel.gd" id="1_panel"]
+[ext_resource type="Script" path="res://game/ui/kit/shift_style.gd" id="style"]
+[ext_resource type="FontFile" path="res://game/ui/fonts/ChakraPetch-Bold.ttf" id="bold"]
+
+[sub_resource type="StyleBox" id="sign"]
+script = ExtResource("style")
+content_margin_left = 18.0
+content_margin_top = 2.0
+content_margin_right = 18.0
+content_margin_bottom = 3.0
+kind = 10
+
 
 [node name="MatchSetupPanel" type="VBoxContainer"]
 script = ExtResource("1_panel")
 
 [node name="Title" type="Label" parent="."]
 layout_mode = 2
+theme_override_fonts/font = ExtResource("bold")
+theme_override_font_sizes/font_size = 15
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(1, 0.8235, 0.4784, 1)
+theme_override_constants/outline_size = 0
+theme_override_styles/normal = SubResource("sign")
 text = "Match setup"
 
 [node name="MapRow" type="HBoxContainer" parent="."]

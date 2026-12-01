@@ -15,7 +15,7 @@ extends Control
 ##In the game it draws nothing and ignores the mouse.
 
 const BADGE_SIZE : Vector2 = Vector2(220.0, 44.0)
-const COLOUR : Color = Color("#f59e0b")
+const COLOUR : Color = Color("#cf7b3a")
 
 @export var items : Array[Item] = [] ## what can turn up: one of these, picked at random, in a room that rolls a hit. List one twice to make it twice as likely
 @export var colour : Color = COLOUR : set = _set_colour

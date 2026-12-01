@@ -8,7 +8,7 @@
 [resource]
 script = ExtResource("1_role")
 role_name = "Ventrat"
-color = Color(0.3, 0.55, 1, 1)
+color = Color(0.4471, 0.5373, 0.6588, 1)
 description = "Can travel through the vents of the facility."
 skin = "ventrat"
 portrait = ExtResource("9_portrait")

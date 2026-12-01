@@ -30,6 +30,7 @@ var _last_channel : int = ChatRules.Channel.GUARDS
 
 
 func _ready() -> void:
+	add_to_group(&"ping_control") #(a pad's B closes the box: Gamepad asks is_open)
 	_layer.visible = false
 	_line.max_length = ChatRules.MAX_PING_LABEL
 	_line.text_submitted.connect(func(_text : String) -> void: place())
@@ -78,8 +79,9 @@ func open(at : Vector2, screen_position : Vector2, channel : int = -1) -> void:
 	_channel = channel if channel >= 0 else hud.chat.current_channel()
 	hud.chat.stop_typing()
 	_title.text = "PING TO %s" % ChatRules.channel_name(_channel).to_upper()
-	_title.add_theme_color_override("font_color", PingsLayer.colour_of(_channel))
+	_title.add_theme_color_override("font_color", Palette.TEXT)
 	_line.clear()
+	_line.placeholder_text = "A: label (optional)   R3: place" if Gamepad.using_pad else "Label (optional)"
 	_layer.visible = true
 	_panel.reset_size()
 	var room : Vector2 = _panel.get_viewport_rect().size - _panel.size - Vector2.ONE * MARGIN
