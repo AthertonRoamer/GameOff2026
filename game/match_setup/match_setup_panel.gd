@@ -14,6 +14,7 @@ signal changed(settings : MatchSettings)
 func _ready() -> void:
 	for option : MapOption in MatchSettings.MAPS:
 		_map.add_item(option.display_name)
+	_map.select(MatchSettings.DEFAULT_MAP)
 	for mode_name : String in MatchSettings.MODE_NAMES:
 		_mode.add_item(mode_name)
 	_debug.button_pressed = MatchSettings.new().debug

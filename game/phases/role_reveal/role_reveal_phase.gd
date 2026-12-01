@@ -3,7 +3,7 @@ extends MatchPhase
 
 ##Shows each player who they are this match: their role's name, portrait and description, which side they are really on, and what that side has
 ##to do. Beside it, who's who: every player's role, with the intruder set apart. Roles are public; teams are not, so a secretly attacking guard is listed as
-##an ordinary guard and a secret team stays secret. Display only: it lasts its full duration.
+##an ordinary guard and a secret team stays secret, except that an intruder told who the imposter is (Game.intruders_know_attackers) sees them marked. Display only: it lasts its full duration.
 
 const ATTACKER_COLOR : Color = Palette.ALARM
 const DEFENDER_COLOR : Color = Palette.TEXT
@@ -28,7 +28,8 @@ func enter() -> void:
 	if not is_instance_valid(player): #a lobby process plays nobody
 		return
 	show_player(player.role, player.team, game.target_chooser.target)
-	show_roster(game.public_roster(), multiplayer.get_unique_id())
+	var is_intruder : bool = player.role != null and player.role.is_intruder()
+	show_roster(game.public_roster(), multiplayer.get_unique_id(), game.known_imposters() if is_intruder else [] as Array[int])
 	screen.visible = true
 	set_process(true)
 
@@ -53,7 +54,8 @@ func show_player(role : Role, team : int, target : Artifact = null) -> void:
 
 
 ## Who's who: the intruder first, then the guards with their roles. Takes names and roles only (Game.public_roster): no teams (public for the tests).
-func show_roster(roster : Array[Dictionary], own_id : int = 0) -> void:
+## imposters: the guards to mark as the imposter, in red. Only an intruder is given them (see enter); everyone else sees every guard alike.
+func show_roster(roster : Array[Dictionary], own_id : int = 0, imposters : Array[int] = []) -> void:
 	for old : Node in roster_box.get_children():
 		roster_box.remove_child(old)
 		old.queue_free()
@@ -65,7 +67,8 @@ func show_roster(roster : Array[Dictionary], own_id : int = 0) -> void:
 		for entry : Dictionary in group:
 			var role : Role = entry["role"]
 			var you : String = " (you)" if entry["id"] == own_id else ""
-			_add_roster_line("%s%s  -  %s" % [entry["name"], you, role.role_name], Palette.TEXT, 15)
+			var imposter : bool = not intruders and imposters.has(entry["id"])
+			_add_roster_line("%s%s  -  %s%s" % [entry["name"], you, role.role_name, "  (IMPOSTER)" if imposter else ""], ATTACKER_COLOR if imposter else Palette.TEXT, 15)
 
 
 func _add_roster_line(text : String, colour : Color, font_size : int) -> void:

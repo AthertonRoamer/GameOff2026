@@ -5,8 +5,9 @@ extends PanelContainer
 ##in containers, so it works tall above the minimap or as a long strip beside the inventory.
 ##
 ##Enter starts typing (the player stops moving and shooting), Enter again sends, Esc stops typing. Clicking on the window starts typing, clicking off it
-##stops. A player on both channels (an imposter) gets a header with a tab for each: GUARDS in green, INTRUDERS in red. The one being written in is big
-##and bright, the other small with a bubble counting the messages not seen there yet. C or a click on a tab switches.
+##stops. The header names the channel: a guard sees GUARDS, an intruder IMPOSTER (who they are talking to). A player on both channels (an imposter) gets
+##a tab for each, GUARDS and INTRUDERS: the one being written in is big and bright, the other small with a bubble counting the messages not seen there yet.
+##C or a click on a tab switches.
 ##Every message that arrives dings, through a plain (not positional) AudioStreamPlayer: only peers the lobby sent the message to ever play it.
 ##HUD.bind_chat hands it the relay, the local player and the channels; until then (and in a deathmatch or the playground) it stays hidden.
 ##After idle_hide_seconds with nothing happening it fades away (and takes no clicks), all but the line to type in, which always shows "Press Enter to chat";
@@ -314,17 +315,27 @@ func _redraw_log() -> void:
 	_log.append_text("\n".join(PackedStringArray(_history[_current])))
 
 
+## What this player's window calls a channel, as its tab says it: GUARDS, INTRUDERS, or IMPOSTER for an intruder (on the intruders' channel only).
+func channel_label(channel : int) -> String:
+	return "IMPOSTER" if channel == ChatRules.Channel.INTRUDERS and _channels.size() == 1 else ChatRules.channel_name(channel).to_upper()
+
+
 func _refresh_header() -> void:
-	_header.visible = _channels.size() > 1
+	_header.visible = not _channels.is_empty()
+	var both : bool = _channels.size() > 1
+	$Box/Header/Gap.visible = both
+	#an intruder (on the intruders' channel only) talks to the imposter, so their tab is named for them; the imposter, on both, keeps INTRUDERS
+	_tabs[ChatRules.Channel.INTRUDERS].text = channel_label(ChatRules.Channel.INTRUDERS)
 	for channel in 2:
 		var active : bool = channel == _current
 		var tab : Button = _tabs[channel]
+		tab.visible = _channels.has(channel)
 		var colour : Color = Palette.BACKUP if active else Color(Palette.MUTED, 0.75)
 		tab.add_theme_font_size_override("font_size", active_tab_font_size if active else inactive_tab_font_size)
 		for state : StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_focus_color", &"font_hover_pressed_color"]:
 			tab.add_theme_color_override(state, colour)
 		var count : int = _unread[channel]
-		_bubbles[channel].visible = not active and count > 0
+		_bubbles[channel].visible = tab.visible and not active and count > 0
 		(_bubbles[channel].get_child(0) as Label).text = str(count) if count < 100 else "99+"
 
 

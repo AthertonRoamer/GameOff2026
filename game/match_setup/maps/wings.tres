@@ -4,6 +4,6 @@
 
 [resource]
 script = ExtResource("1_option")
-display_name = "Wings"
+display_name = "Standard"
 scene_path = "res://game/environment/facility_map_wings.tscn"
 spawn_room = "atrium"

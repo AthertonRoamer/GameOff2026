@@ -143,10 +143,18 @@ func _test_box_and_chat(player : Player) -> void:
 	box.click(Vector2(70, 80), Vector2(300, 300))
 	box.click(Vector2(500, 80), Vector2(700, 300))
 	check(relay.sent.size() == 4 and not box.is_open(), "a quick middle click somewhere else places another ping")
-	await get_tree().create_timer(PingControl.LABEL_SECONDS + 0.1).timeout
+	var slow_after : int = Time.get_ticks_msec() + int((PingControl.LABEL_SECONDS + 0.1) * 1000.0)
+	while Time.get_ticks_msec() < slow_after: #wall clock, as PingControl measures it (a scene timer's game time can run ahead of it headless)
+		await get_tree().process_frame
 	box.click(Vector2(500, 80), Vector2(700, 300))
 	check(relay.sent.size() == 5 and not box.is_open(), "a slow second click places another ping")
 	box._last_msec = -1
+	hud.bind_chat(relay, player, [1] as Array[int]) #an intruder: on the intruders' channel only, talking to the imposter
+	box.open(Vector2.ZERO, Vector2.ZERO)
+	check((box.get_node("Box/Panel/Rows/Title") as Label).text == "PING TO IMPOSTER", "an intruder's box says it goes to the imposter")
+	box.close()
+	hud.bind_chat(relay, player, [0, 1] as Array[int])
+	hud.chat.switch_to(1)
 	relay.sent.clear()
 	var intel : MapIntel = MapIntel.new()
 	check(intel.add_ping(1, "Ann", Vector2(5, 5), "") and not intel.add_ping(1, "Ann", Vector2(5, 5), "door") and intel.pings.size() == 1 and intel.pings[0]["label"] == "door", "a named ping takes the unnamed one's place")
@@ -190,6 +198,11 @@ func _test_roster() -> void:
 	reveal.show_roster(roster, 1)
 	var lines : Array = reveal.roster_box.get_children().map(func(l : Label) -> String: return l.text)
 	check(lines.size() == 4 and lines[0] == "INTRUDER" and lines[1].begins_with("Zed") and lines[2] == "GUARDS" and lines[3].begins_with("Ann (you)"), "the intruder apart, then the guards by role: %s" % [lines])
+	check(not lines[3].contains("IMPOSTER"), "nobody is marked as the imposter unless told")
+	roster.append({"id": 3, "name": "Bob", "role": load("res://game/roles/medic.tres")})
+	reveal.show_roster(roster, 2, [3] as Array[int])
+	lines = reveal.roster_box.get_children().map(func(l : Label) -> String: return l.text)
+	check(lines.size() == 5 and lines[1].begins_with("Zed (you)") and lines[3].begins_with("Ann") and not lines[3].contains("IMPOSTER") and lines[4].begins_with("Bob") and lines[4].ends_with("(IMPOSTER)"), "the intruder sees which guard is the imposter: %s" % [lines])
 	reveal.queue_free()
 
 
