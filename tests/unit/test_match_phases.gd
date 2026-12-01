@@ -92,6 +92,18 @@ func _ready() -> void:
 	check(events == ["enter A @10", "exit A", "enter B @12", "exit B"] and finished_at == [13], "late news of two ends: both phases run their exit and enter, and play begins, on the ticks the lobby set (the same as every peer)")
 	runner.free()
 
+	#a peer that loaded so late it heard both ends before its own start: it still catches up (it used to stay on the first phase for good)
+	events = []
+	finished_at = []
+	runner = make_runner(["A", "B"], events)
+	runner.finished.connect(func(tick : int) -> void: finished_at.append(tick))
+	runner._schedule_end_remote(0, 12)
+	runner._schedule_end_remote(1, 13)
+	runner.run(10)
+	runner._on_tick(0.0, 20)
+	check(events == ["enter A @10", "exit A", "enter B @12", "exit B"] and finished_at == [13], "news of the ends heard before the start is kept, and the peer catches up: %s" % [events])
+	runner.free()
+
 	#no phases: play begins on the start tick
 	finished_at = []
 	runner = make_runner([], [])

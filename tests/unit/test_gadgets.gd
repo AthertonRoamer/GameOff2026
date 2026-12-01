@@ -84,7 +84,8 @@ func _ready() -> void:
 	check(TRIPWIRE.click_use == Item.ClickUse.PLACE and HACKER.click_use == Item.ClickUse.PLACE, "a tripwire and a coms hacker are put down")
 	check(NIGHT_VISION.click_use == Item.ClickUse.NONE and RADAR.click_use == Item.ClickUse.NONE, "night vision and the radar work while carried")
 	var listed : Array[Item] = game.item_spawner.items()
-	check([KNIFE, SMOKE, HACKER, NIGHT_VISION, RADAR].all(func(item : Item) -> bool: return listed.has(item)), "the gadgets can be found on the map")
+	check([SMOKE, HACKER, NIGHT_VISION, RADAR].all(func(item : Item) -> bool: return listed.has(item)), "the gadgets can be found on the map")
+	check(not listed.has(KNIFE), "the knife does not turn up on the map")
 	check(not listed.has(TRIPWIRE), "the tripwire does not turn up on the map")
 
 	#the rooms' own lists
@@ -98,7 +99,7 @@ func _ready() -> void:
 	map.build()
 	check(armory.has_own_pool() and not rooms[1].has_own_pool(), "a room can have a list of its own")
 	var spawner : ItemSpawner = game.item_spawner
-	check(spawner.all_items().has(KNIFE) and spawner.all_items().size() == listed.size(), "every item that can turn up is listed once")
+	check(spawner.all_items().has(KNIFE) and spawner.all_items().size() == listed.size() + 1, "every item that can turn up is listed once (the knife only in the room that lists it)")
 	var only_knives : bool = true
 	var others_vary : Dictionary = {}
 	for i in 20:

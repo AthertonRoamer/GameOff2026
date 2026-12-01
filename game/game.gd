@@ -199,6 +199,8 @@ func _ready() -> void:
 	if get_parent() is GameManager:
 		var lobby : Lobby = get_parent().lobby
 		spawner.setup(lobby)
+		if get_parent() is RollbackGameManager: #the loading cover says how many players are ready while the lobby waits for them all (so the role reveal comes up for everyone at once)
+			(get_parent() as RollbackGameManager).waiting_for_players.connect(phases.show_waiting)
 		if lobby.is_master:
 			_ensure_assignment()
 			lobby.member_left.connect(func(_m : LobbyMember) -> void: _spawn_on_lobby_when_ready())

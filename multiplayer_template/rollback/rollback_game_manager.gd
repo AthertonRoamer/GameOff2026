@@ -5,7 +5,10 @@ extends GameManager
 ##Same contract as BasicGameManager: set game_scene on the Configuration, give the root node of the game a start() and an end() method.
 ##What it adds:
 ##  - game_loaded is only reported once NetworkTime has finished its initial sync, so the lobby's load barrier also guarantees synced clocks
-##  - the game does not start the moment the lobby says so. The lobby picks a tick a little in the future and every peer starts on that same tick
+##  - the game does not start the moment the lobby says so. The lobby waits until every member's clock is in step (however long that takes),
+##    then picks a tick a little in the future and every peer starts on that same tick
+
+signal waiting_for_players(ready : int, total : int) ## members only, before the start: how many players are loaded with their clock in step (for a loading screen)
 
 var game_scene : PackedScene
 var game : Node
@@ -106,25 +109,32 @@ func _schedule_start() -> void:
 
 func _wait_for_members_synced() -> void:
 	#A member is ready when netfox says its initial sync is done AND its clock is currently healthy. The second part matters on
-	#lossy connections: a lost clock message can leave a client seconds behind, and it then needs a long time to catch up.
-	#Starting during that time makes every input from that client arrive "too old".
-	var timeout_msec : int = int(Main.main.configuration.rollback_sync_timeout * 1000.0)
-	var deadline : int = Time.get_ticks_msec() + timeout_msec
+	#lossy connections, or on a machine too busy to keep up: a lost clock message or a long stall can leave a client seconds behind, and
+	#it then needs a long time to catch up. Starting during that time makes every input from that client arrive "too old", and the client
+	#reaches the start tick (and the role reveal) long after everyone else.
+	#So there is no "start anyway": the lobby waits for every member (one who leaves stops being waited for). Past rollback_sync_timeout
+	#it says who it is still waiting for, every so often. The members are told how many are ready, for their loading screens.
+	var report_after_msec : int = int(Main.main.configuration.rollback_sync_timeout * 1000.0)
+	var started_msec : int = Time.get_ticks_msec()
 	var next_report : int = 0
-	while Time.get_ticks_msec() < deadline:
-		if Time.get_ticks_msec() >= next_report:
-			_request_clock_report.rpc() #asks every member for its current clock offset
-			next_report = Time.get_ticks_msec() + 500
+	var next_warning : int = started_msec + report_after_msec
+	while in_game and is_inside_tree():
 		var waiting_for : Array[int] = []
 		for member in lobby.members:
 			if not NetworkTime.is_client_synced(member.id) or not _is_clock_healthy(member.id):
 				waiting_for.append(member.id)
 		if waiting_for.is_empty():
+			if not lobby.members.is_empty():
+				_receive_ready_count.rpc(lobby.members.size(), lobby.members.size())
 			return
+		if Time.get_ticks_msec() >= next_report:
+			_request_clock_report.rpc() #asks every member for its current clock offset
+			_receive_ready_count.rpc(lobby.members.size() - waiting_for.size(), lobby.members.size())
+			next_report = Time.get_ticks_msec() + 500
+		if Time.get_ticks_msec() >= next_warning:
+			push_warning("RollbackGameManager still waiting for members' clocks after %d s: %s" % [(Time.get_ticks_msec() - started_msec) / 1000, waiting_for])
+			next_warning = Time.get_ticks_msec() + 10000
 		await get_tree().create_timer(0.1).timeout
-		if not is_inside_tree():
-			return
-	push_warning("RollbackGameManager timed out waiting for members' clocks to become healthy, starting anyway")
 
 
 func _is_clock_healthy(member_id : int) -> bool:
@@ -133,6 +143,13 @@ func _is_clock_healthy(member_id : int) -> bool:
 	var report : Dictionary = _clock_reports[member_id]
 	var fresh : bool = Time.get_ticks_msec() - report["received_msec"] < 2000
 	return fresh and absf(report["offset"]) <= CLOCK_HEALTHY_OFFSET
+
+
+##Every member, while the lobby waits to start: how many members are loaded with their clock in step, out of how many (see waiting_for_players).
+@rpc("authority", "call_remote", "unreliable")
+func _receive_ready_count(ready : int, total : int) -> void:
+	if in_game and start_tick < 0:
+		waiting_for_players.emit(ready, total)
 
 
 @rpc("authority", "call_remote", "unreliable")
