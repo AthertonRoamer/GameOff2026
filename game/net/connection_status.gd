@@ -68,7 +68,7 @@ func _show(state : ConnectionMonitor.State, ping : float) -> void:
 	icon.state = state
 	var lost : bool = state == ConnectionMonitor.State.LOST
 	title.text = "NO SIGNAL" if lost else "WEAK CONNECTION"
-	title.add_theme_color_override("font_color", Palette.ALARM if lost else Palette.BACKUP)
+	title.add_theme_color_override("font_color", Palette.ALARM if lost else Palette.TEXT)
 	if lost:
 		detail.text = "Waiting for the server... %d s" % floori(monitor.silence)
 	else:

@@ -304,19 +304,16 @@ func _add_tooltip() -> void:
 	_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tooltip.visible = false
 	_tooltip.z_index = 10
-	var style : StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = Color(Palette.PANEL, 0.94)
-	style.border_color = Palette.METAL
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(3)
-	style.content_margin_left = 6.0
-	style.content_margin_right = 6.0
+	var style : ShiftStyle = ShiftStyle.make(ShiftStyle.Kind.SIGN)
+	style.content_margin_left = 10.0
+	style.content_margin_right = 12.0
 	style.content_margin_top = 2.0
 	style.content_margin_bottom = 3.0
 	_tooltip.add_theme_stylebox_override("panel", style)
 	_tooltip_label = Label.new()
 	_tooltip_label.add_theme_font_size_override("font_size", 12)
-	_tooltip_label.add_theme_color_override("font_color", Palette.TEXT)
+	_tooltip_label.add_theme_color_override("font_color", ShiftStyle.SIGN_TEXT)
+	_tooltip_label.add_theme_constant_override("outline_size", 0)
 	_tooltip.add_child(_tooltip_label)
 	add_child(_tooltip)
 

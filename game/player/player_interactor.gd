@@ -65,7 +65,8 @@ func _process(delta : float) -> void:
 		return
 	if Input.is_action_just_pressed("player_interact") and not player.input.typing: #(an e typed in the chat is not a press)
 		if screen != null:
-			screen.close()
+			if not Gamepad.using_pad: #(on the pad A clicks on the screen, and B closes it)
+				screen.close()
 		elif target != null and target.has_method("hold_seconds"):
 			start_hold(target)
 		elif target != null:

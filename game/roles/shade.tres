@@ -9,7 +9,7 @@
 [resource]
 script = ExtResource("1_role")
 role_name = "Shade"
-color = Color(0.55, 0.35, 0.8, 1)
+color = Color(0.5608, 0.4784, 0.5882, 1)
 description = "Walks without a sound and runs quietly, and chats without saying a word aloud. Carries a suppressed pistol."
 skin = "shade"
 portrait = ExtResource("9_portrait")

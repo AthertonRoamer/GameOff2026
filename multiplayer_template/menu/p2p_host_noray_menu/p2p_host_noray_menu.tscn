@@ -10,6 +10,7 @@
 [ext_resource type="Script" uid="uid://ce3q43054tm51" path="res://multiplayer_template/menu/p2p_host_noray_menu/version_label.gd" id="8_mq6ic"]
 [ext_resource type="Script" uid="uid://ndu5ddy3rrl2" path="res://multiplayer_template/menu/p2p_host_noray_menu/version_warning.gd" id="9_igulj"]
 [ext_resource type="PackedScene" path="res://game/match_setup/match_setup_panel.tscn" id="10_setup"]
+[ext_resource type="Script" path="res://game/ui/kit/night_backdrop.gd" id="11_backdrop"]
 
 [node name="P2PHostNorayMenu" type="Control" unique_id=2059643263]
 layout_mode = 3
@@ -27,7 +28,18 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.0824, 0.098, 0.1255, 1)
+color = Color(0.0941, 0.0902, 0.0784, 1)
+
+[node name="Backdrop" type="Control" parent="." node_paths=PackedStringArray()]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("11_backdrop")
+menus = NodePath("../SubMenuHolder")
 
 [node name="SubMenuHolder" type="Control" parent="." unique_id=415207518]
 layout_mode = 1
@@ -37,9 +49,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -196.0
-offset_top = -240.0
+offset_top = -148.0
 offset_right = 196.0
-offset_bottom = 240.0
+offset_bottom = 292.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_chmv6")
@@ -63,7 +75,7 @@ grow_vertical = 2
 
 [node name="Label" type="Label" parent="SubMenuHolder/DefaultMenu/VBoxContainer" unique_id=630815250]
 layout_mode = 2
-text = "Name"
+text = "Your name"
 vertical_alignment = 1
 
 [node name="NameInput" type="LineEdit" parent="SubMenuHolder/DefaultMenu/VBoxContainer" unique_id=515653271]

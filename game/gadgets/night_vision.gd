@@ -80,4 +80,4 @@ func _process(delta : float) -> void:
 	_tint.color = GREEN.lerp(GLARE, _glare)
 	_label.visible = carried
 	_label.text = "NIGHT VISION  %s   (N)" % ("BLINDED" if on and blinded_for > 0.0 else "ON" if on else "OFF")
-	_label.modulate = Color("#7dff8a") if working else Color(1, 1, 1, 0.75)
+	_label.modulate = Palette.TEXT if working else Color(Palette.TEXT, 0.75)

@@ -183,6 +183,14 @@ if (-not $p.WaitForExit(90000)) { Stop-Process -Id $p.Id -Force }
 $unit = (Select-String -Path "$env:TEMP\spawntest.out" -Pattern "RESULT: PASS" -Quiet)
 $results["spawn selection unit test"] = $unit
 "{0,-62} {1}" -f "spawn selection unit test", $(if ($unit) { "PASS" } else { "FAIL" })
+# gamepad support: the bindings, switching between pad and keyboard, aiming with the right stick, the cursor and clicks on a map screen
+$p = Start-Process $Godot -ArgumentList "--headless", "--path", "`"$project`"", "res://tests/unit/test_gamepad.tscn" -NoNewWindow -PassThru `
+	-RedirectStandardOutput "$env:TEMP\gamepadtest.out" -RedirectStandardError "$env:TEMP\gamepadtest.err"
+if (-not $p.WaitForExit(90000)) { Stop-Process -Id $p.Id -Force }
+$unit = (Select-String -Path "$env:TEMP\gamepadtest.out" -Pattern "RESULT: PASS" -Quiet)
+$results["gamepad unit test"] = $unit
+"{0,-62} {1}" -f "gamepad unit test", $(if ($unit) { "PASS" } else { "FAIL" })
+if (-not $unit) { Select-String -Path "$env:TEMP\gamepadtest.out" -Pattern "FAIL" | ForEach-Object { "      " + $_.Line } }
 
 Add-SmokeResult "original demo (host, lobby, join, game, end)" (& $smoke -Godot $Godot)
 Add-SmokeResult "all peers start on the same tick (2 players)" (& $smoke -Godot $Godot -Rollback)

@@ -13,6 +13,9 @@ var player : Player
 var _region : String = "?" #(not a region id: the first check always redraws)
 var _since : float = CHECK_SECONDS
 var _font : Font
+var _screen : ShiftStyle
+var _track : ShiftStyle
+var _meter : ShiftStyle
 
 
 func _ready() -> void:
@@ -61,14 +64,19 @@ func _draw() -> void:
 	var short : bool = free + 0.0001 < grid.settings.cheapest_cost()
 	var colour : Color = Palette.ALARM if short else Palette.BACKUP
 	var box : Rect2 = Rect2(Vector2.ZERO, size)
-	draw_rect(box, Color(Palette.SHADOW, 0.8))
-	draw_rect(box, Palette.PANEL_LINE, false, 2.0)
-	draw_rect(Rect2(Vector2.ZERO, Vector2(5.0, size.y)), map.region_colour(_region))
-	draw_string(_font, Vector2(14.0, 17.0), map.region_name(_region).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, size.x - 24.0, 12, Palette.MUTED)
+	if _screen == null:
+		_screen = ShiftStyle.make(ShiftStyle.Kind.SCREEN)
+		_track = ShiftStyle.make(ShiftStyle.Kind.TRACK)
+		_meter = ShiftStyle.make(ShiftStyle.Kind.SEGMENTS)
+	draw_style_box(_screen, box)
+	draw_rect(Rect2(Vector2(5.0, 5.0), Vector2(4.0, size.y - 10.0)), map.region_colour(_region))
+	ShiftUI.lamp(self, Vector2(size.x - 16.0, 15.0), colour, true, 3.5)
+	draw_string(ShiftUI.title_font(), Vector2(16.0, 18.0), map.region_name(_region).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, size.x - 44.0, 12, Palette.MUTED)
 	var text : String = "POWER  %d / %d" % [floori(free), roundi(most)]
-	draw_string(_font, Vector2(14.0, 35.0), text, HORIZONTAL_ALIGNMENT_LEFT, size.x - 24.0, 16, colour)
-	draw_string(_font, Vector2(size.x - 50.0, 35.0), "pts/s", HORIZONTAL_ALIGNMENT_RIGHT, 40.0, 11, Palette.MUTED)
-	var bar : Rect2 = Rect2(Vector2(14.0, size.y - 8.0), Vector2(size.x - 24.0, 4.0))
-	draw_rect(bar, Palette.DEEP)
-	if most > 0.0:
-		draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(free / most, 0.0, 1.0), bar.size.y)), colour)
+	draw_string(_font, Vector2(16.0, 35.0), text, HORIZONTAL_ALIGNMENT_LEFT, size.x - 24.0, 15, Palette.ALARM if short else Palette.TEXT)
+	draw_string(_font, Vector2(size.x - 50.0, 35.0), "pts/s", HORIZONTAL_ALIGNMENT_RIGHT, 38.0, 11, Palette.MUTED)
+	var bar : Rect2 = Rect2(Vector2(15.0, size.y - 12.0), Vector2(size.x - 26.0, 8.0))
+	draw_style_box(_track, bar)
+	if most > 0.0 and free > 0.0:
+		_meter.bg_color = colour
+		draw_style_box(_meter, Rect2(bar.position, Vector2(bar.size.x * clampf(free / most, 0.0, 1.0), bar.size.y)))

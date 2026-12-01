@@ -588,7 +588,7 @@ offset_bottom = 1073.0
 mouse_filter = 2
 script = ExtResource("11_region")
 display_name = "West Wing"
-colour = Color(0.43529412, 0.827451, 0.9098039, 1)
+colour = Color(0.498, 0.5765, 0.6784, 1)
 
 [node name="core" type="Control" parent="Regions" unique_id=116411067]
 custom_minimum_size = Vector2(220, 44)
@@ -602,7 +602,7 @@ mouse_filter = 2
 script = ExtResource("11_region")
 display_name = "Core"
 shared = true
-colour = Color(0.3349341, 0.8596059, 0.738121, 1)
+colour = Color(0.702, 0.6706, 0.5765, 1)
 
 [node name="east" type="Control" parent="Regions" unique_id=1855467662]
 custom_minimum_size = Vector2(220, 44)
@@ -615,7 +615,7 @@ offset_bottom = 1073.0
 mouse_filter = 2
 script = ExtResource("11_region")
 display_name = "East Wing"
-colour = Color(0.7882353, 0.627451, 1, 1)
+colour = Color(0.6471, 0.5216, 0.5725, 1)
 
 [node name="central" type="Control" parent="Regions" unique_id=900413835]
 custom_minimum_size = Vector2(220, 44)
@@ -628,7 +628,7 @@ offset_bottom = 743.0
 mouse_filter = 2
 script = ExtResource("11_region")
 display_name = "Central"
-colour = Color(0.5100472, 0.3297935, 1, 1)
+colour = Color(0.549, 0.6235, 0.4863, 1)
 
 [node name="ItemRooms" type="Control" parent="." unique_id=782434614]
 custom_minimum_size = Vector2(220, 44)

@@ -9,7 +9,7 @@
 [resource]
 script = ExtResource("1_role")
 role_name = "Technician"
-color = Color(1, 0.9, 0.2, 1)
+color = Color(0.7961, 0.6824, 0.3216, 1)
 description = "Carries a portable generator: put it down (choose it and click, or drop it with G) and it powers the region it stands in; E picks it up again. Opens and closes any door they stand next to with E (closing needs power)."
 skin = "electrician"
 portrait = ExtResource("9_portrait")

@@ -13,10 +13,10 @@ extends PanelContainer
 ##Enter brings it back, and so does a message arriving.
 
 @export_group("Colours")
-@export var guards_colour : Color = Color("#3ddc6a") ## the GUARDS tab
-@export var intruders_colour : Color = Color("#ff3b3b") ## the INTRUDERS tab
-@export var own_name_colour : Color = Palette.BACKUP ## your name on your own messages
-@export var name_colour : Color = Palette.ACCENT_BLUE ## everyone else's name
+@export var guards_colour : Color = Color("#94a9c4") ## the GUARDS tab
+@export var intruders_colour : Color = Color("#c9584a") ## the INTRUDERS tab
+@export var own_name_colour : Color = Palette.MUTED ## your name on your own messages
+@export var name_colour : Color = Palette.MUTED ## everyone else's name
 @export_group("Header")
 @export var active_tab_font_size : int = 22 ## the channel being written in
 @export var inactive_tab_font_size : int = 13 ## the other one
@@ -47,21 +47,18 @@ var _unread : Dictionary = {ChatRules.Channel.GUARDS: 0, ChatRules.Channel.INTRU
 var _line_focused : bool = false
 var _mouse_held : bool = false #a click on (or off) the window is still held: the player does not shoot with it
 var _can_send : bool = true
-var _panel_style : StyleBoxFlat
-var _focus_style : StyleBoxFlat
+var _panel_style : ShiftStyle
+var _focus_style : ShiftStyle
 var _idle : float = 0.0 #seconds since anything happened
 var held_open : bool = false : set = set_held_open ## stays up whatever happens (the role reveal)
 
 
 func _ready() -> void:
 	visible = false #shown by bind()
-	_panel_style = StyleBoxFlat.new()
-	_panel_style.bg_color = Color(Palette.SHADOW, 0.72)
-	_panel_style.border_color = Palette.PANEL_LINE
-	_panel_style.set_border_width_all(1)
-	_panel_style.set_content_margin_all(6)
-	_focus_style = _panel_style.duplicate()
-	_focus_style.border_color = Palette.BACKUP
+	_panel_style = ShiftStyle.make(ShiftStyle.Kind.SCREEN, 10.0) #a radio's screen
+	_panel_style.opacity = 0.84
+	_focus_style = ShiftStyle.make(ShiftStyle.Kind.SCREEN, 10.0)
+	_focus_style.bg_color = Color(Palette.BACKUP, 0.07)
 	add_theme_stylebox_override("panel", _panel_style)
 	_log.add_theme_font_size_override("normal_font_size", log_font_size)
 	_log.add_theme_font_size_override("italics_font_size", log_font_size)
@@ -83,6 +80,8 @@ func _ready() -> void:
 	_ding_player.stream = ding if ding != null else make_chime()
 	_ding_player.volume_db = ding_volume_db
 	_ding_player.bus = ding_bus if AudioServer.get_bus_index(ding_bus) != -1 else &"Master"
+	add_to_group(&"chat_window") #(the escape menu offers the chat to a pad, which has no Enter)
+	Gamepad.device_changed.connect(func(_using_pad : bool) -> void: _refresh_placeholder())
 	_refresh_header()
 
 
@@ -120,6 +119,16 @@ func bind(new_relay : ChatRelay, player : Player, channels : Array[int]) -> void
 
 func current_channel() -> int:
 	return _current
+
+
+## The channels this player writes in (both, for an imposter).
+func channels() -> Array[int]:
+	return _channels.duplicate()
+
+
+## Whether this player can type a message now.
+func can_type() -> bool:
+	return is_visible_in_tree() and not _channels.is_empty() and _can_send
 
 
 func unread(channel : int) -> int:
@@ -175,6 +184,8 @@ func start_typing() -> void:
 	wake() #(a dead player can still open it to read)
 	if _can_send:
 		_line.grab_focus()
+		if Gamepad.using_pad: #no keys to type with: the keyboard on the screen
+			Gamepad.open_keyboard(_line)
 
 
 func stop_typing() -> void:
@@ -308,7 +319,7 @@ func _refresh_header() -> void:
 	for channel in 2:
 		var active : bool = channel == _current
 		var tab : Button = _tabs[channel]
-		var colour : Color = _colour_of(channel) if active else Color(_colour_of(channel).lerp(Palette.MUTED, 0.5), 0.75)
+		var colour : Color = Palette.BACKUP if active else Color(Palette.MUTED, 0.75)
 		tab.add_theme_font_size_override("font_size", active_tab_font_size if active else inactive_tab_font_size)
 		for state : StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_focus_color", &"font_hover_pressed_color"]:
 			tab.add_theme_color_override(state, colour)
@@ -320,9 +331,16 @@ func _refresh_header() -> void:
 func _refresh_can_send() -> void:
 	_can_send = is_instance_valid(_player) and (_player.is_alive() or (relay != null and relay.dead_can_send))
 	_line.editable = _can_send
-	_line.placeholder_text = "Press Enter to chat" if _can_send else "Dead players can only read"
+	_refresh_placeholder()
 	if not _can_send:
 		stop_typing()
+
+
+func _refresh_placeholder() -> void:
+	if not _can_send:
+		_line.placeholder_text = "Dead players can only read"
+	else:
+		_line.placeholder_text = "Chat: Start menu" if Gamepad.using_pad else "Press Enter to chat"
 
 
 func _on_health_changed(_health : float) -> void:

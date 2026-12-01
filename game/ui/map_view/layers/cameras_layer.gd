@@ -206,7 +206,7 @@ func _draw() -> void:
 				draw_rect(rect, Color(ON_COLOUR, alpha * 0.6), false, px(1.5))
 			var tag : Vector2 = bounds.position + Vector2(px(6.0), px(6.0)) #a recording light and CAM in the room's corner
 			draw_circle(tag + Vector2(px(4.0), px(4.0)), px(3.5), Color(Palette.ALARM, alpha))
-			draw_label(tag + Vector2(px(12.0), px(4.0)), "CAM", 10, Color(ON_COLOUR, alpha), 40.0, HORIZONTAL_ALIGNMENT_LEFT)
+			draw_label(tag + Vector2(px(12.0), px(4.0)), "CAM", 10, Color(Palette.MUTED, alpha), 40.0, HORIZONTAL_ALIGNMENT_LEFT)
 		if index == _hover:
 			var no_power : bool = not on and control.power != null and not control.power.can_afford(control.light_region(index), control.power.camera_cost())
 			if no_power: #switching it on would be refused: say so before the click

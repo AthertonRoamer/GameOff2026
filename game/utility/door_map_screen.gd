@@ -23,6 +23,8 @@ var facility : FacilityMap
 var control : FacilityControl
 var player : Node2D #drawn as a dot on the map
 var _close_rect : Rect2
+var _key : ShiftStyle
+var _key_lit : ShiftStyle
 var _panel_rect : Rect2
 var _font : Font
 var _refusal : String = "" #"NO POWER IN ...": the lobby refused a door, shown for a moment
@@ -42,6 +44,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_font = get_theme_default_font() #the theme's (night_shift_theme.tres)
+	add_to_group(Gamepad.POINTER_GROUP) #a pad gets a cursor on it
 
 
 func open(tracked : Node2D = null) -> void:
@@ -166,20 +169,16 @@ func _gui_input(event : InputEvent) -> void: #clicks outside the map (the map ta
 
 func _layout() -> void:
 	_panel_rect = Rect2(Vector2(MARGIN, MARGIN), size - Vector2(MARGIN, MARGIN) * 2.0)
-	var map_area : Rect2 = Rect2(_panel_rect.position + Vector2(14.0, 56.0), _panel_rect.size - Vector2(28.0, 56.0 + 36.0))
+	var map_area : Rect2 = Rect2(_panel_rect.position + Vector2(14.0, 74.0), _panel_rect.size - Vector2(28.0, 74.0 + 36.0))
 	map.position = map_area.position
 	map.size = map_area.size
-	_close_rect = Rect2(_panel_rect.end.x - 92.0, _panel_rect.position.y + 12.0, 80.0, 28.0)
+	_close_rect = Rect2(_panel_rect.end.x - 104.0, _panel_rect.position.y + 20.0, 80.0, 30.0)
 
 
 func _draw() -> void:
 	if facility == null:
 		return
-	draw_rect(Rect2(Vector2.ZERO, size), BG_DIM)
-	draw_rect(_panel_rect, PANEL)
-	draw_rect(_panel_rect, LINE, false, 2.0)
-	draw_rect(Rect2(_panel_rect.position, Vector2(6.0, 44.0)), ACCENT)
-	draw_string(_font, _panel_rect.position + Vector2(20.0, 30.0), "DOORS, LIGHTS, CAMERAS & TURRETS", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, TEXT)
+	ShiftUI.console_frame(self, size, _panel_rect, Rect2(map.position, map.size), "DOORS, LIGHTS, CAMERAS & TURRETS", "", _font)
 	var open_count : int = 0
 	var closed_count : int = 0
 	for door in facility.doors:
@@ -200,24 +199,26 @@ func _draw() -> void:
 		for index in control.turret_count():
 			if control.is_turret_on(index):
 				turret_count += 1
-	draw_string(_font, _panel_rect.position + Vector2(410.0, 29.0), "%d open   %d closed   %d lit   %d cams   %d turrets" % [open_count, closed_count, lit_count, camera_count, turret_count], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, MUTED)
+	draw_string(_font, _panel_rect.position + Vector2(430.0, 38.0), "%d open   %d closed   %d lit   %d cams   %d turrets" % [open_count, closed_count, lit_count, camera_count, turret_count], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, MUTED)
 	if control != null and control.power != null:
 		var costs : String = "pts/s from its region: shut door %s, light %s, camera %s, turret %s" % [str(control.power.door_cost()), str(control.power.light_cost()), str(control.power.camera_cost()), str(control.power.turret_cost())]
 		if _refusal_left <= 0.0: #(under the title, where a refusal shows for a moment)
-			draw_string(_font, _panel_rect.position + Vector2(20.0, 50.0), costs, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, MUTED)
+			draw_string(_font, _panel_rect.position + Vector2(24.0, 62.0), costs, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, MUTED)
 	if _refusal_left > 0.0:
-		draw_string(_font, _panel_rect.position + Vector2(20.0, 50.0), _refusal, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Palette.ALARM)
+		draw_string(_font, _panel_rect.position + Vector2(24.0, 62.0), _refusal, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Palette.ALARM)
 	#close button
 	var close_hover : bool = _close_rect.has_point(get_local_mouse_position())
-	draw_rect(_close_rect, ACCENT if close_hover else LINE)
-	draw_string(_font, _close_rect.position + Vector2(0.0, 19.0), "CLOSE", HORIZONTAL_ALIGNMENT_CENTER, _close_rect.size.x, 14, Palette.SHADOW if close_hover else TEXT)
-	#the map's frame
-	draw_rect(Rect2(map.position, map.size).grow(1.0), LINE, false, 1.0)
-	#legend
-	var y : float = _panel_rect.end.y - 18.0
-	var x : float = _panel_rect.position.x + 20.0
-	for entry : Array in [[OPEN_COLOUR, "open"], [CLOSED_COLOUR, "closed"], [LOCKED_COLOUR, "locked"], [Color(LightsLayer.ON_COLOUR, 0.6), "light on"], [CamerasLayer.ON_COLOUR, "camera on"], [TurretsLayer.ON_COLOUR, "turret on"], [TurretsLayer.WARMING_COLOUR, "warming up"], [TurretsLayer.DESTROYED_COLOUR, "shot down"]]:
-		draw_rect(Rect2(x, y - 9.0, 12.0, 8.0), entry[0])
-		draw_string(_font, Vector2(x + 18.0, y), entry[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, MUTED)
+	if _key == null:
+		_key = ShiftStyle.make(ShiftStyle.Kind.KEY)
+		_key_lit = ShiftStyle.make(ShiftStyle.Kind.KEY_HOVER)
+	draw_style_box(_key_lit if close_hover else _key, _close_rect)
+	draw_string(ShiftUI.title_font(), _close_rect.position + Vector2(0.0, 18.0), "CLOSE", HORIZONTAL_ALIGNMENT_CENTER, _close_rect.size.x, 14, TEXT)
+	#legend: a lamp for each colour on the map
+	var y : float = _panel_rect.end.y - 16.0
+	var x : float = _panel_rect.position.x + 26.0
+	for entry : Array in [[OPEN_COLOUR, "open"], [CLOSED_COLOUR, "closed"],[Color(LightsLayer.ON_COLOUR, 0.9), "light on"], [CamerasLayer.ON_COLOUR, "camera on"], [TurretsLayer.ON_COLOUR, "turret on"], [TurretsLayer.WARMING_COLOUR, "warming up"], [TurretsLayer.DESTROYED_COLOUR, "shot down"]]:
+		ShiftUI.lamp(self, Vector2(x, y - 4.0), entry[0], true, 4.0)
+		draw_string(_font, Vector2(x + 13.0, y), entry[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, MUTED)
 		x += 86.0
-	draw_string(_font, Vector2(x + 20.0, y), "click a door or a turret to switch it, a room to switch its light, right-click a room for its camera   -   drag to scroll, wheel to zoom   -   E or Esc to leave", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, MUTED)
+	var how : String = "A: door, turret, light   X: camera   LT/RT: zoom   B: leave" if Gamepad.using_pad else "click: door, turret, light   right-click: camera   E: leave"
+	draw_string(_font, Vector2(x + 14.0, y), how,HORIZONTAL_ALIGNMENT_LEFT, maxf(_panel_rect.end.x - x - 30.0, 0.0), 11, MUTED)

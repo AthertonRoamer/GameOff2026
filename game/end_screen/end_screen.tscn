@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/end_screen/end_screen.gd" id="1_end"]
+[ext_resource type="Script" path="res://game/ui/kit/shift_card.gd" id="card"]
+[ext_resource type="FontFile" path="res://game/ui/fonts/ChakraPetch-Bold.ttf" id="bold"]
 
 [node name="EndScreen" type="CanvasLayer"]
 visible = false
@@ -15,6 +17,16 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.023529412, 0.03137255, 0.047058824, 0.72)
 
+[node name="Card" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("card")
+around = NodePath("../Center/Box")
+title = "SHIFT REPORT"
+padding = Vector2(40, 22)
+
 [node name="Center" type="CenterContainer" parent="."]
 anchors_preset = 15
 anchor_right = 1.0
@@ -24,6 +36,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="Box" type="VBoxContainer" parent="Center"]
+custom_minimum_size = Vector2(640, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 16
@@ -32,7 +45,9 @@ theme_override_constants/separation = 16
 layout_mode = 2
 theme_override_colors/font_outline_color = Color(0.023529412, 0.03137255, 0.047058824, 1)
 theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 64
+theme_override_fonts/font = ExtResource("bold")
+theme_override_font_sizes/font_size = 60
+uppercase = true
 horizontal_alignment = 1
 
 [node name="Reason" type="Label" parent="Center/Box"]

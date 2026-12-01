@@ -1,4 +1,4 @@
-# Night Shift environment plan
+# Lockdown environment plan
 
 Facility 9: map, tiles and gates for the heist game, drawn to sit with the cel-shaded characters of the sprite kit
 (https://claude.ai/artifact/3vjw1tkGREJeaXT8mbr5Mc). The characters live in `game/player/skin/`.

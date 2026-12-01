@@ -88,7 +88,7 @@ func _draw() -> void:
 			if not rects.is_empty():
 				var top : Rect2 = rects[0]
 				var text : String = "%s SPAWN" % SpawnRoomMarker.name_of(kind).to_upper()
-				draw_label(Vector2(top.get_center().x, top.position.y + px(12.0)), text, 12, colour, maxf(top.size.x * view_zoom(), 120.0))
+				draw_label(Vector2(top.get_center().x, top.position.y + px(12.0)), text, 12, Palette.TEXT, maxf(top.size.x * view_zoom(), 120.0))
 	#name tags: everyone in a room listed under its middle (below the room's name)
 	var in_room : Dictionary = {} #room id -> [member ids]
 	for member : int in _picks:

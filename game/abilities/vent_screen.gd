@@ -26,6 +26,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_font = get_theme_default_font()
 	vents_layer.picked.connect(_on_picked)
+	add_to_group(Gamepad.POINTER_GROUP) #a pad gets a cursor on it
 
 
 func open(player : Player, from : Vent) -> void:
@@ -77,10 +78,4 @@ func _layout() -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.04, 0.05, 0.78))
-	draw_rect(_panel_rect, Palette.PANEL)
-	draw_rect(_panel_rect, Palette.PANEL_LINE, false, 2.0)
-	draw_rect(Rect2(_panel_rect.position, Vector2(6.0, 44.0)), Palette.BACKUP)
-	draw_string(_font, _panel_rect.position + Vector2(20.0, 30.0), "VENTS", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Palette.TEXT)
-	draw_rect(Rect2(map.position, map.size).grow(1.0), Palette.PANEL_LINE, false, 1.0)
-	draw_string(_font, Vector2(_panel_rect.position.x + 20.0, _panel_rect.end.y - 18.0), "click a vent to crawl there   -   drag to scroll, wheel to zoom   -   E or Esc to stay", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Palette.MUTED)
+	ShiftUI.console_frame(self, size, _panel_rect, Rect2(map.position, map.size), "VENT ACCESS", "click a vent to crawl there   -   drag to scroll, wheel to zoom   -   E or Esc to stay", _font)

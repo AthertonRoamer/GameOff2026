@@ -33,7 +33,7 @@ func _draw() -> void:
 		draw_rect(Rect2(at - Vector2(half * 0.5, half * 0.5), Vector2(half, half * 0.7)), Palette.VOID)
 		if show_names and view.zoom >= names_from_zoom:
 			var what : String = panel.function if panel.function != "" else "console"
-			draw_label(at + Vector2(0.0, px(size_px + 4.0)), what.to_upper() + " PANEL", 10, COLOUR, 120.0)
+			draw_label(at + Vector2(0.0, px(size_px + 4.0)), what.to_upper() + " PANEL", 10, Palette.MUTED, 120.0)
 
 
 func icon_label(world : Vector2) -> String:

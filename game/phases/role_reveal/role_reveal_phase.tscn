@@ -1,10 +1,30 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/phases/role_reveal/role_reveal_phase.gd" id="1_reveal"]
+[ext_resource type="Script" path="res://game/ui/kit/shift_style.gd" id="style"]
+[ext_resource type="Script" path="res://game/ui/kit/shift_card.gd" id="card"]
+[ext_resource type="FontFile" path="res://game/ui/fonts/ChakraPetch-Bold.ttf" id="bold"]
+
+[sub_resource type="StyleBox" id="sign"]
+script = ExtResource("style")
+content_margin_left = 18.0
+content_margin_top = 2.0
+content_margin_right = 18.0
+content_margin_bottom = 3.0
+kind = 10
+
+[sub_resource type="StyleBox" id="roster_plate"]
+script = ExtResource("style")
+content_margin_left = 20.0
+content_margin_top = 28.0
+content_margin_right = 16.0
+content_margin_bottom = 20.0
+kind = 0
+header = true
 
 [sub_resource type="Gradient" id="Gradient_glow"]
 offsets = PackedFloat32Array(0, 0.55, 1)
-colors = PackedColorArray(0.42, 0.49, 0.6, 0.3, 0.3, 0.36, 0.46, 0.14, 0.3, 0.36, 0.46, 0)
+colors = PackedColorArray(0.6, 0.55, 0.42, 0.3, 0.46, 0.42, 0.32, 0.14, 0.46, 0.42, 0.32, 0)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_glow"]
 gradient = SubResource("Gradient_glow")
@@ -35,17 +55,27 @@ color = Color(0.02745098, 0.03529412, 0.047058824, 1)
 anchors_preset = 4
 anchor_top = 0.5
 anchor_bottom = 0.5
-offset_left = 24.0
+offset_left = 14.0
 offset_top = -130.0
-offset_right = 274.0
+offset_right = 252.0
 offset_bottom = 130.0
 grow_vertical = 2
 mouse_filter = 2
+theme_override_styles/panel = SubResource("roster_plate")
 
 [node name="Rows" type="VBoxContainer" parent="Screen/Roster"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
+
+[node name="Card" type="Control" parent="Screen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("card")
+around = NodePath("../Center/Box")
+padding = Vector2(18, 8)
 
 [node name="Center" type="CenterContainer" parent="Screen"]
 anchors_preset = 15
@@ -59,19 +89,23 @@ mouse_filter = 2
 custom_minimum_size = Vector2(560, 0)
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 9
 
 [node name="Heading" type="Label" parent="Screen/Center/Box"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.6627451, 0.6431373, 0.58431375, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_fonts/font = ExtResource("bold")
+theme_override_font_sizes/font_size = 17
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(1, 0.8235, 0.4784, 1)
+theme_override_constants/outline_size = 0
+theme_override_styles/normal = SubResource("sign")
 text = "YOUR ROLE"
 horizontal_alignment = 1
 
 [node name="Portrait" type="TextureRect" parent="Screen/Center/Box"]
 visible = false
 texture_filter = 4
-custom_minimum_size = Vector2(0, 296)
+custom_minimum_size = Vector2(0, 238)
 layout_mode = 2
 mouse_filter = 2
 expand_mode = 1
@@ -99,7 +133,8 @@ expand_mode = 1
 layout_mode = 2
 theme_override_colors/font_outline_color = Color(0.023529412, 0.03137255, 0.047058824, 1)
 theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 64
+theme_override_fonts/font = ExtResource("bold")
+theme_override_font_sizes/font_size = 52
 text = "ROLE"
 horizontal_alignment = 1
 

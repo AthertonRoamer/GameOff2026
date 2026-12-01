@@ -46,5 +46,5 @@ func _draw() -> void:
 	var art_size : Vector2 = ART.get_size() * ART_SCALE
 	draw_texture_rect(ART, Rect2(-art_size / 2.0, art_size), false) #(its soft shadow is in the picture)
 	if listening and (Time.get_ticks_msec() / 450) % 2 == 0:
-		draw_circle(LAMP_AT, 1.6, Color("#ff3b3b"))
-		draw_circle(LAMP_AT, 3.8, Color(1.0, 0.23, 0.23, 0.3))
+		draw_circle(LAMP_AT, 1.6, Palette.ALARM)
+		draw_circle(LAMP_AT, 3.8, Color(Palette.ALARM, 0.3))

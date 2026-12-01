@@ -85,7 +85,7 @@ func draw_names(canvas : MapLayer) -> void:
 		canvas.draw_rect(rect, Color(Palette.VOID, 0.92))
 		canvas.draw_rect(rect, colour, false, canvas.px(1.5))
 		var name_at : Vector2 = centre - Vector2(0.0, canvas.px(9.0)) if powered else centre
-		canvas.draw_label(name_at, String(map.regions[id]["name"]).to_upper(), 13, colour, 220.0)
+		canvas.draw_label(name_at, String(map.regions[id]["name"]).to_upper(), 13, Palette.TEXT, 220.0)
 		if powered:
 			var short : bool = grid.available(id) + 0.0001 < grid.settings.cheapest_cost()
 			canvas.draw_label(centre + Vector2(0.0, canvas.px(9.0)), _power_text(id), 12, Palette.ALARM if short else Palette.TEXT, 220.0)

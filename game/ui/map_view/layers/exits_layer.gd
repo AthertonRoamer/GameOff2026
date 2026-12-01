@@ -39,7 +39,7 @@ func _draw() -> void:
 			else:
 				draw_rect(rect, Color(Palette.METAL, 0.6), false, px(1.0))
 		if is_designated and not first:
-			draw_label(bounds.get_center() + Vector2(0.0, -bounds.size.y / 2.0 - px(10.0)), "EXIT", 12, COLOUR)
+			draw_label(bounds.get_center() + Vector2(0.0, -bounds.size.y / 2.0 - px(10.0)), "EXIT", 12, Palette.TEXT)
 
 
 func icon_label(world : Vector2) -> String:

@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="GameOff2026"
+config/name="Lockdown"
 run/main_scene="uid://fa7axvvtup3f"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
@@ -32,6 +32,7 @@ Network="*uid://bicdyfsswgj06"
 PixelArt="*res://game/effects/pixel_art.gd"
 WarmUp="*res://game/warm_up.gd"
 ConnectionStatus="*res://game/net/connection_status.tscn"
+Gamepad="*res://game/input/gamepad.gd"
 
 [display]
 

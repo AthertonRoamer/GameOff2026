@@ -4,7 +4,7 @@ extends MapLayer
 ##The treasure rooms that held a relic when the match started, outlined in bright yellow. The list is set once (`rooms`, see MapScreen.mark_relic_rooms)
 ##and is not changed when a relic is carried off, so the outline still shows where the relics were.
 
-const COLOUR : Color = Color("#ffe14d")
+const COLOUR : Color = Color("#e8c978")
 
 @export var width_px : float = 2.5 ## the outline's width on screen
 
