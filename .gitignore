@@ -8,3 +8,5 @@
 tools/rig/venv/
 tools/rig/out/
 tools/rig/assets/
+export_presets.cfg
+exports/

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c33gykwbjmkfo"
 path.bptc="res://.godot/imported/torso_flip_run_0.png-114061a82880706d31f0e624cbde33b3.bptc.ctex"
+path.astc="res://.godot/imported/torso_flip_run_0.png-114061a82880706d31f0e624cbde33b3.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://game/player/skin/shade/torso_flip_run_0.png"
-dest_files=["res://.godot/imported/torso_flip_run_0.png-114061a82880706d31f0e624cbde33b3.bptc.ctex"]
+dest_files=["res://.godot/imported/torso_flip_run_0.png-114061a82880706d31f0e624cbde33b3.bptc.ctex", "res://.godot/imported/torso_flip_run_0.png-114061a82880706d31f0e624cbde33b3.astc.ctex"]
 
 [params]
 

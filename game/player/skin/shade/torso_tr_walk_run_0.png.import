@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cbk64f7svwdh2"
 path.bptc="res://.godot/imported/torso_tr_walk_run_0.png-1968e32fe330344109de71f5cd0f673c.bptc.ctex"
+path.astc="res://.godot/imported/torso_tr_walk_run_0.png-1968e32fe330344109de71f5cd0f673c.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://game/player/skin/shade/torso_tr_walk_run_0.png"
-dest_files=["res://.godot/imported/torso_tr_walk_run_0.png-1968e32fe330344109de71f5cd0f673c.bptc.ctex"]
+dest_files=["res://.godot/imported/torso_tr_walk_run_0.png-1968e32fe330344109de71f5cd0f673c.bptc.ctex", "res://.godot/imported/torso_tr_walk_run_0.png-1968e32fe330344109de71f5cd0f673c.astc.ctex"]
 
 [params]
 

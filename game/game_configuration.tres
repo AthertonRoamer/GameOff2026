@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://btxn2vsukni76" path="res://multiplayer_template/main/configuration/configuration.gd" id="1_cfg"]
 [ext_resource type="PackedScene" uid="uid://cdjakowaa7si1" path="res://multiplayer_template/menu/debug_menu/debug_menu.tscn" id="1_ye36s"]
-[ext_resource type="PackedScene" uid="uid://lirdavxh4cbu" path="res://multiplayer_template/menu/p2p_host_noray_menu/p2p_host_noray_menu.tscn" id="2_menu"]
+[ext_resource type="PackedScene" path="res://multiplayer_template/menu/online_menu/online_menu.tscn" id="2_menu"]
 [ext_resource type="PackedScene" uid="uid://b7aa1yhhk54h2" path="res://multiplayer_template/lobby_system/lobby/late_load_lobby/late_load_lobby.tscn" id="3_lobby"]
 [ext_resource type="Script" uid="uid://dt0cqi6f3viku" path="res://multiplayer_template/lobby_system/lobby_data/lobby_data.gd" id="4_cgtn1"]
 [ext_resource type="PackedScene" path="res://multiplayer_template/rollback/rollback_game_manager.tscn" id="4_manager"]

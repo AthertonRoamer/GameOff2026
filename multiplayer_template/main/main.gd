@@ -30,7 +30,7 @@ static func output(m) -> void:
 static func parse_arguments() -> void:
 	var args = OS.get_cmdline_args()
 	for a in args:
-		var arr : Array = a.split(" ")
+		var arr : Array = a.split(" ", true, 1) #only the first space separates option and parameter, so "--name My Lobby" keeps its spaces
 		arg_dictionary[arr[0]] = ""
 		if arr.size() > 1:
 			arg_dictionary[arr[0]] = arr[1]

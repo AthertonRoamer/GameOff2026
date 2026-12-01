@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://deo0ncqhuayed"
 path.bptc="res://.godot/imported/legs_walk.png-c734b326a4e5d20061cc31745985cacc.bptc.ctex"
+path.astc="res://.godot/imported/legs_walk.png-c734b326a4e5d20061cc31745985cacc.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://game/player/skin/guard/legs_walk.png"
-dest_files=["res://.godot/imported/legs_walk.png-c734b326a4e5d20061cc31745985cacc.bptc.ctex"]
+dest_files=["res://.godot/imported/legs_walk.png-c734b326a4e5d20061cc31745985cacc.bptc.ctex", "res://.godot/imported/legs_walk.png-c734b326a4e5d20061cc31745985cacc.astc.ctex"]
 
 [params]
 

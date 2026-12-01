@@ -1,0 +1,17 @@
+[Unit]
+Description=Lockdown dedicated server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=lockdown
+WorkingDirectory=/opt/lockdown
+# "--mode server" must stay one argument (in quotes): the game reads each option together with its value
+ExecStart=/opt/lockdown/Lockdown.x86_64 --headless "--mode server" --launch-server
+Restart=always
+RestartSec=5
+# stopping the service also stops the lobby processes it started (systemd's default, spelled out)
+KillMode=control-group
+
+[Install]
+WantedBy=multi-user.target

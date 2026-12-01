@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://7li76qctbph4"
 path.bptc="res://.godot/imported/torso_flip_walk_3.png-d560dd040b5078befd9ebd00221ad7fe.bptc.ctex"
+path.astc="res://.godot/imported/torso_flip_walk_3.png-d560dd040b5078befd9ebd00221ad7fe.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://game/player/skin/guard/torso_flip_walk_3.png"
-dest_files=["res://.godot/imported/torso_flip_walk_3.png-d560dd040b5078befd9ebd00221ad7fe.bptc.ctex"]
+dest_files=["res://.godot/imported/torso_flip_walk_3.png-d560dd040b5078befd9ebd00221ad7fe.bptc.ctex", "res://.godot/imported/torso_flip_walk_3.png-d560dd040b5078befd9ebd00221ad7fe.astc.ctex"]
 
 [params]
 
