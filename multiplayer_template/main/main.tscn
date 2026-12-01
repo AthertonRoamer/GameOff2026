@@ -6,3 +6,4 @@
 [node name="Main" type="Node" unique_id=1460359677]
 script = ExtResource("1_cj4ru")
 configuration = ExtResource("2_wdcc4")
+metadata/_edit_horizontal_guides_ = [-29.0]

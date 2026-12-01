@@ -40,6 +40,11 @@ var refuse_new_connections : bool = false:
 				refuse_new_connections = b
 				
 var noray : bool = false
+##A second way to connect when this one fails (Noray's relay, after a direct connection through the NAT). Called instead of reporting the failure if it
+##returns true; used once.
+var fallback : Callable = Callable()
+##Why the last connection failed, for the menu to show. Cleared on each new attempt.
+var failure_reason : String = ""
 
 #global scope means this node changes the multiplayer_peer of the scene tree
 #local scope means this node gives itself a new MultiplayerApi
@@ -136,11 +141,19 @@ func close_peer() -> void:
 	
 func _on_connected_to_server() -> void:
 	Main.output("Connected to server")
+	fallback = Callable()
+	failure_reason = ""
 	connected_to_server.emit()
-	
+
 
 func _on_connection_failed() -> void:
 	Main.output("Connection to server failed")
+	if fallback.is_valid():
+		var second_try : Callable = fallback
+		fallback = Callable()
+		if second_try.call():
+			Main.output("Trying another way to connect")
+			return
 	connection_failed.emit()
 	
 	

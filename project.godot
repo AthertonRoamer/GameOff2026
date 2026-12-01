@@ -11,10 +11,10 @@ config_version=5
 [application]
 
 config/name="Lockdown"
-config/version="0.1"
+config/version="0.2"
 run/main_scene="uid://fa7axvvtup3f"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-config/icon="res://icon.svg"
+config/icon="res://game/ui/icon/lockdown_icon.png"
 
 [audio]
 
