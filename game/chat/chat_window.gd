@@ -5,7 +5,7 @@ extends PanelContainer
 ##in containers, so it works tall above the minimap or as a long strip beside the inventory.
 ##
 ##Enter starts typing (the player stops moving and shooting), Enter again sends, Esc stops typing. Clicking on the window starts typing, clicking off it
-##stops. The header names the channel: a guard sees GUARDS, an intruder IMPOSTER (who they are talking to). A player on both channels (an imposter) gets
+##stops. The header names the channel: a guard sees GUARDS, an intruder who they are talking to (IMPOSTER, IMPOSTERS or NO IMPOSTERS). A player on both channels (an imposter) gets
 ##a tab for each, GUARDS and INTRUDERS: the one being written in is big and bright, the other small with a bubble counting the messages not seen there yet.
 ##C or a click on a tab switches.
 ##Every message that arrives dings, through a plain (not positional) AudioStreamPlayer: only peers the lobby sent the message to ever play it.
@@ -31,6 +31,8 @@ extends PanelContainer
 @export var ding : AudioStream ## played when a message arrives. None: a short chime made in code
 @export var ding_volume_db : float = -8.0
 @export var ding_bus : StringName = &"Master"
+
+var imposter_count : int = 1 : set = _set_imposter_count ## how many imposters the match has: names an intruder's tab (see channel_label)
 
 @onready var _header : HBoxContainer = $Box/Header
 @onready var _tabs : Array[Button] = [$Box/Header/GuardsTab, $Box/Header/IntrudersTab]
@@ -315,9 +317,21 @@ func _redraw_log() -> void:
 	_log.append_text("\n".join(PackedStringArray(_history[_current])))
 
 
-## What this player's window calls a channel, as its tab says it: GUARDS, INTRUDERS, or IMPOSTER for an intruder (on the intruders' channel only).
+## What this player's window calls a channel, as its tab says it: GUARDS, INTRUDERS, or for an intruder (on the intruders' channel only) who
+## they are talking to: IMPOSTER, IMPOSTERS, or NO IMPOSTERS (imposter_count).
 func channel_label(channel : int) -> String:
-	return "IMPOSTER" if channel == ChatRules.Channel.INTRUDERS and _channels.size() == 1 else ChatRules.channel_name(channel).to_upper()
+	if channel == ChatRules.Channel.INTRUDERS and _channels.size() == 1:
+		match imposter_count:
+			0: return "NO IMPOSTERS"
+			1: return "IMPOSTER"
+			_: return "IMPOSTERS"
+	return ChatRules.channel_name(channel).to_upper()
+
+
+func _set_imposter_count(value : int) -> void:
+	imposter_count = value
+	if is_node_ready():
+		_refresh_header()
 
 
 func _refresh_header() -> void:

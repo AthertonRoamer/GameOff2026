@@ -2,8 +2,9 @@ class_name RoleRevealPhase
 extends MatchPhase
 
 ##Shows each player who they are this match: their role's name, portrait and description, which side they are really on, and what that side has
-##to do. Beside it, who's who: every player's role, with the intruder set apart. Roles are public; teams are not, so a secretly attacking guard is listed as
-##an ordinary guard and a secret team stays secret, except that an intruder told who the imposter is (Game.intruders_know_attackers) sees them marked. Display only: it lasts its full duration.
+##to do. Beside it, who's who: how many imposters there are (everyone sees the number), then every player's role, with the intruder set apart. Roles
+##are public; teams are not, so to a loyal guard an imposter is listed as an ordinary guard. The intruder and the imposters see the imposters they have
+##been told about (Game.intruders_know_attackers, attacking_guards_know_each_other) marked. Display only: it lasts its full duration.
 
 const ATTACKER_COLOR : Color = Palette.ALARM
 const DEFENDER_COLOR : Color = Palette.TEXT
@@ -28,11 +29,10 @@ func enter() -> void:
 	if not is_instance_valid(player): #a lobby process plays nobody
 		return
 	show_player(player.role, player.team, game.target_chooser.target)
-	var is_intruder : bool = player.role != null and player.role.is_intruder()
-	var imposters : Array[int] = [] #(an intruder only: everyone else sees every guard alike)
-	if is_intruder:
+	var imposters : Array[int] = [] #(the intruder and the imposters only: a loyal guard sees every guard alike)
+	if player.team == Team.ATTACKERS:
 		imposters = game.known_imposters()
-	show_roster(game.public_roster(), multiplayer.get_unique_id(), imposters)
+	show_roster(game.public_roster(), multiplayer.get_unique_id(), imposters, game.imposter_count())
 	screen.visible = true
 	set_process(true)
 
@@ -57,11 +57,14 @@ func show_player(role : Role, team : int, target : Artifact = null) -> void:
 
 
 ## Who's who: the intruder first, then the guards with their roles. Takes names and roles only (Game.public_roster): no teams (public for the tests).
-## imposters: the guards to mark as the imposter, in red. Only an intruder is given them (see enter); everyone else sees every guard alike.
-func show_roster(roster : Array[Dictionary], own_id : int = 0, imposters : Array[int] = []) -> void:
+## imposters: the guards to mark as imposters, in red. Only the intruder and the imposters are given them (see enter); a loyal guard sees every guard alike.
+## imposter_count: how many imposters the match has, said at the top for everyone ("NO IMPOSTERS", "1 IMPOSTER", "2 IMPOSTERS"); -1 leaves it out.
+func show_roster(roster : Array[Dictionary], own_id : int = 0, imposters : Array[int] = [], imposter_count : int = -1) -> void:
 	for old : Node in roster_box.get_children():
 		roster_box.remove_child(old)
 		old.queue_free()
+	if imposter_count >= 0:
+		_add_roster_line(describe_imposter_count(imposter_count), ATTACKER_COLOR, 18)
 	for intruders : bool in [true, false]:
 		var group : Array = roster.filter(func(entry : Dictionary) -> bool: return (entry["role"] as Role).is_intruder() == intruders)
 		if group.is_empty():
@@ -81,6 +84,12 @@ func _add_roster_line(text : String, colour : Color, font_size : int) -> void:
 	line.add_theme_color_override("font_color", colour)
 	line.add_theme_font_size_override("font_size", font_size)
 	roster_box.add_child(line)
+
+
+static func describe_imposter_count(count : int) -> String:
+	if count <= 0:
+		return "NO IMPOSTERS"
+	return "%d IMPOSTER%s" % [count, "" if count == 1 else "S"]
 
 
 static func describe_team(team : int, is_intruder : bool) -> String:

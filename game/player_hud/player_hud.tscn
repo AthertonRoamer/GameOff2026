@@ -64,6 +64,22 @@ theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 24
 horizontal_alignment = 2
 
+[node name="ShiftEndLabel" type="Label" parent="."]
+visible = false
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -216.0
+offset_top = 50.0
+offset_right = -16.0
+offset_bottom = 70.0
+grow_horizontal = 0
+theme_override_colors/font_color = Color(0.9490196, 0.70980394, 0.26666668, 1)
+theme_override_colors/font_outline_color = Color(0.023529412, 0.03137255, 0.047058824, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 2
+
 [node name="TargetLabel" type="Label" parent="."]
 visible = false
 anchors_preset = 5

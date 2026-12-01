@@ -41,6 +41,7 @@ func _ready() -> void:
 	clock.finished.connect(func() -> void: finish_count[0] += 1)
 	check(clock.total_game_minutes() == 60, "9 PM to 10 PM is 60 game minutes")
 	check(clock.get_time_text() == "9:00 PM", "starts at the start time")
+	check(clock.get_end_time_text() == "10:00 PM", "says when the shift ends")
 	clock.set_real_seconds_elapsed(74.9)
 	check(clock.get_time_text() == "9:00 PM", "just before the first step still shows the start time")
 	check(is_equal_approx(clock.game_minutes_elapsed, 74.9 / 5.0), "game minutes pass continuously between steps")
@@ -62,6 +63,7 @@ func _ready() -> void:
 	#the 12 o'clock hours and crossing midnight
 	clock = make_clock(9.0, 60, [9, 0, pm], [6, 0, am])
 	check(clock.total_game_minutes() == 9 * 60, "an end time earlier in the day is the next morning")
+	check(clock.get_end_time_text() == "6:00 AM", "and it says the shift ends at 6:00 AM")
 	clock.set_real_seconds_elapsed(3.0 * 60.0)
 	check(clock.get_time_text() == "12:00 AM", "midnight is 12:00 AM")
 	clock.set_real_seconds_elapsed(4.0 * 60.0)

@@ -23,8 +23,9 @@ signal play_started #every peer: the phases are over and the players can move (t
 @export var intruder_count : int = 1
 @export var attacking_guard_count : int = 1 #guards who are secretly attackers. At least one guard always defends
 @export var min_players_for_attacking_guards : int = 4 #with fewer players no guard secretly attacks (three players: two loyal guards and one intruder)
+@export var two_attacking_guards_min_players : int = 7 #with this many players or more, two guards secretly attack
 @export var intruders_know_attackers : bool = true #intruders are told which guards are secretly on their side
-@export var attacking_guards_know_each_other : bool = false #secretly attacking guards are told about each other
+@export var attacking_guards_know_each_other : bool = true #secretly attacking guards are told about each other (the role reveal shows the imposters to each other and to the intruder)
 
 @export_group("Intruder deployment")
 @export var delayed_intruder_spawn : bool = true ## intruders come into the match some seconds after play begins. Off: they start with everyone
@@ -69,6 +70,7 @@ var role_assigner : RoleAssigner = RoleAssigner.new()
 var assignment : Dictionary = {} #lobby: every member's role and team. The win check will use it
 var _roles : Dictionary = {} #member id -> role index, every member
 var _known_teams : Dictionary = {} #member id -> Team, only the teams this peer may know
+var _imposter_count : int = 0 #how many guards are secretly attackers: public, every peer is told the number (not who)
 var _artifact_picks : PackedInt32Array = PackedInt32Array() #lobby: which artifact goes on each location, see ArtifactPlacer
 var _item_spawns : Dictionary = {"items": PackedInt32Array(), "at": PackedVector2Array()} #lobby: which item lies where, see ItemSpawner
 var _target_artifact : int = -1 #lobby: the artifact the attackers are after, see TargetArtifactChooser
@@ -330,6 +332,7 @@ func _configure_role_assigner() -> void:
 	role_assigner.intruder_count = intruder_count
 	role_assigner.attacking_guard_count = attacking_guard_count
 	role_assigner.min_players_for_attacking_guards = min_players_for_attacking_guards
+	role_assigner.two_attacking_guards_min_players = two_attacking_guards_min_players
 	role_assigner.intruders_know_attackers = intruders_know_attackers
 	role_assigner.attacking_guards_know_each_other = attacking_guards_know_each_other
 	role_assigner.everyone_knows_all_teams = debug_show_team_rings
@@ -348,6 +351,7 @@ func _ensure_assignment() -> void:
 	var rng : RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.randomize()
 	assignment = role_assigner.assign(member_ids, rng)
+	_imposter_count = role_assigner.attacking_guard_count_of(assignment)
 	_item_spawns = item_spawner.roll(rng) #(in a deathmatch too: anything lying about is fair game)
 	if not settings.is_deathmatch(): #(a deathmatch has no artifacts to steal, and no exit to take them out by)
 		_artifact_picks = artifact_placer.roll(rng)
@@ -365,12 +369,13 @@ func _request_assignment() -> void:
 	_ensure_assignment()
 	var is_attacker : bool = assignment["teams"].get(sender) == Team.ATTACKERS #defenders are never sent the target or the exit
 	var target_for_sender : int = _target_artifact if is_attacker else -1
-	_receive_assignment.rpc_id(sender, assignment["roles"], role_assigner.teams_visible_to(sender, assignment), _artifact_picks, target_for_sender, _designated_exit if is_attacker else "", _item_spawns["items"], _item_spawns["at"])
+	_receive_assignment.rpc_id(sender, assignment["roles"], role_assigner.teams_visible_to(sender, assignment), _artifact_picks, target_for_sender, _designated_exit if is_attacker else "", _item_spawns["items"], _item_spawns["at"], _imposter_count)
 
 
 @rpc("authority", "call_remote", "reliable")
-func _receive_assignment(roles : Dictionary, known_teams : Dictionary, artifact_picks : PackedInt32Array, target_artifact : int, designated_exit : String, item_picks : PackedInt32Array, item_spots : PackedVector2Array) -> void:
+func _receive_assignment(roles : Dictionary, known_teams : Dictionary, artifact_picks : PackedInt32Array, target_artifact : int, designated_exit : String, item_picks : PackedInt32Array, item_spots : PackedVector2Array, imposters : int) -> void:
 	if not _setup_complete:
+		_imposter_count = imposters
 		artifact_placer.place(artifact_picks)
 		ammo_placer.place()
 		item_spawner.place(item_picks, item_spots) #(after the ammo, as on the lobby: the pickups are numbered in the order they are made)
@@ -455,11 +460,12 @@ func is_intruder(member_id : int) -> bool:
 func _send_teams(changed_member_id : int) -> void:
 	var role : Role = role_assigner.role_at(assignment["roles"].get(changed_member_id, -1))
 	match_director.update_roster(changed_member_id, role.role_name if role else "No role", assignment["teams"][changed_member_id])
+	_imposter_count = role_assigner.attacking_guard_count_of(assignment)
 	_apply_teams(assignment["teams"]) #the lobby knows every team
 	for member in spawner.lobby.members:
 		if member.id != multiplayer.get_unique_id():
 			var is_attacker : bool = assignment["teams"].get(member.id) == Team.ATTACKERS
-			_receive_teams.rpc_id(member.id, role_assigner.teams_visible_to(member.id, assignment), _target_artifact if is_attacker else -1, _designated_exit if is_attacker else "")
+			_receive_teams.rpc_id(member.id, role_assigner.teams_visible_to(member.id, assignment), _target_artifact if is_attacker else -1, _designated_exit if is_attacker else "", _imposter_count)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -472,7 +478,8 @@ func _apply_role(member_id : int, role_index : int, reset_tick : int) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _receive_teams(known_teams : Dictionary, target_artifact : int, designated_exit : String) -> void:
+func _receive_teams(known_teams : Dictionary, target_artifact : int, designated_exit : String, imposters : int) -> void:
+	_imposter_count = imposters
 	target_chooser.set_target(target_artifact)
 	exit_chooser.set_designated(designated_exit)
 	_apply_teams(known_teams)
@@ -499,7 +506,7 @@ func _refresh_chat() -> void:
 	var channels : Array[int] = []
 	if not settings.is_deathmatch():
 		channels = ChatRules.channels_for(multiplayer.get_unique_id(), {"roles": _roles, "teams": _known_teams}, role_assigner)
-	player_hud.bind_chat(chat_relay, local, channels)
+	player_hud.bind_chat(chat_relay, local, channels, _imposter_count)
 
 
 func _add_debug_rings() -> void:
@@ -644,6 +651,11 @@ func public_roster() -> Array[Dictionary]:
 			roster.append({"id": id, "name": _member_name(id), "role": role})
 	roster.sort_custom(func(a : Dictionary, b : Dictionary) -> bool: return String(a["name"]).naturalnocasecmp_to(String(b["name"])) < 0)
 	return roster
+
+
+## How many imposters there are in this match (every peer is told the number, not who).
+func imposter_count() -> int:
+	return _imposter_count
 
 
 ## The guards this peer has been told are secretly on the attackers' side (the imposters). Empty on a peer that is not told (a loyal guard, or an

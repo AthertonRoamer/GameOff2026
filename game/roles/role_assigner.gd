@@ -12,6 +12,7 @@ var intruder_roles : Array[Role] = []
 var intruder_count : int = 1
 var attacking_guard_count : int = 1 #how many guards are secretly attackers. At least one guard always defends
 var min_players_for_attacking_guards : int = 4 #with fewer players, no guard secretly attacks: three players are two loyal guards and one intruder
+var two_attacking_guards_min_players : int = 7 #with this many players or more, two guards secretly attack (still leaving at least one loyal guard)
 var intruders_know_attackers : bool = true #intruders are told which guards are secretly on their side
 var attacking_guards_know_each_other : bool = false #secretly attacking guards are told about each other
 var everyone_knows_all_teams : bool = false #debug: every peer is told every team
@@ -47,7 +48,10 @@ func assign(member_ids : Array[int], rng : RandomNumberGenerator) -> Dictionary:
 	if guard_roles.is_empty() and not guard_ids.is_empty():
 		push_warning("RoleAssigner has no guard roles, guards will have no role")
 	var guard_picks : Array[int] = _pick_unique(guard_roles.size(), guard_ids.size(), rng, "guard")
-	var attackers : int = clampi(attacking_guard_count, 0, maxi(guard_ids.size() - 1, 0))
+	var wanted : int = attacking_guard_count
+	if attacking_guard_count > 0 and member_ids.size() >= two_attacking_guards_min_players:
+		wanted = maxi(wanted, 2)
+	var attackers : int = clampi(wanted, 0, maxi(guard_ids.size() - 1, 0))
 	if member_ids.size() < min_players_for_attacking_guards:
 		attackers = 0
 	for i in guard_ids.size(): #guard_ids is already shuffled, so the first few being attackers is random
@@ -83,6 +87,16 @@ func sees_spawn_of(viewer_id : int, other_id : int, assignment : Dictionary) -> 
 		return true #two guards
 	var teams : Dictionary = assignment["teams"]
 	return teams.get(viewer_id) == Team.ATTACKERS and teams.get(other_id) == Team.ATTACKERS and teams_visible_to(viewer_id, assignment).has(other_id)
+
+
+##How many guards in an assignment are secretly attackers (the imposters). Public: every peer is told the number, not who.
+func attacking_guard_count_of(assignment : Dictionary) -> int:
+	var count : int = 0
+	for id : int in assignment.get("teams", {}):
+		var role : Role = role_at(assignment["roles"].get(id, -1))
+		if assignment["teams"][id] == Team.ATTACKERS and not (role != null and role.is_intruder()):
+			count += 1
+	return count
 
 
 func _is_intruder(assignment : Dictionary, member_id : int) -> bool:

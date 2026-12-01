@@ -10,6 +10,7 @@ extends CanvasLayer
 @onready var inventory_full_label : Label = $InventoryFullLabel #while an item in reach can't be taken for lack of room
 @onready var target_label : Label = $TargetLabel #attackers only: which artifact they are after
 @onready var clock_label : Label = $ClockLabel #hidden until bind_clock(): the playground has no clock
+@onready var shift_end_label : Label = $ShiftEndLabel #under the clock: when the shift ends. Shown by bind_clock() only (a deathmatch's countdown has none)
 @onready var score_label : Label = $ScoreLabel #hidden until bind_deathmatch()
 
 @onready var stamina_bar : ProgressBar = $StaminaBar
@@ -177,6 +178,8 @@ func bind_clock(clock : GameClock) -> void:
 	clock_label.text = clock.get_time_text()
 	clock_label.visible = true
 	clock.time_changed.connect(clock_label.set_text)
+	shift_end_label.text = "SHIFT ENDS %s" % clock.get_end_time_text()
+	shift_end_label.visible = true
 
 
 func show_target(artifact : Artifact) -> void:
@@ -216,7 +219,9 @@ func _highlight_slot(slot : int) -> void:
 
 
 ## The text chat, for the local player, on the channels it is on (ChatRules.channels_for). Called again when its role or team changes.
-func bind_chat(relay : ChatRelay, player : Player, channels : Array[int]) -> void:
+## imposter_count: how many imposters the match has (Game.imposter_count): an intruder's chat is named for them.
+func bind_chat(relay : ChatRelay, player : Player, channels : Array[int], imposter_count : int = 1) -> void:
+	chat.imposter_count = imposter_count
 	chat.bind(relay, player, channels)
 	ping_control.bind(relay, player)
 

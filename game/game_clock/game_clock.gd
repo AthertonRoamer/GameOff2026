@@ -81,7 +81,15 @@ func get_current_minute_of_day() -> int:
 
 ##The displayed time, for example "9:15 PM".
 func get_time_text() -> String:
-	var minute_of_day : int = get_current_minute_of_day()
+	return format_minute_of_day(get_current_minute_of_day())
+
+
+##When the shift ends, for example "6:00 AM".
+func get_end_time_text() -> String:
+	return format_minute_of_day(_minute_of_day(end_hour, end_minute, end_period))
+
+
+static func format_minute_of_day(minute_of_day : int) -> String:
 	var hour : int = minute_of_day / 60
 	var period : String = "AM" if hour < 12 else "PM"
 	return "%d:%02d %s" % [12 if hour % 12 == 0 else hour % 12, minute_of_day % 60, period]
