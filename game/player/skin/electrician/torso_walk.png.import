@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dkoupwd02orva"
 path.bptc="res://.godot/imported/torso_walk.png-fb6e9ed3f3e4f50bc1bf2a4d8024fe39.bptc.ctex"
+path.astc="res://.godot/imported/torso_walk.png-fb6e9ed3f3e4f50bc1bf2a4d8024fe39.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://game/player/skin/electrician/torso_walk.png"
-dest_files=["res://.godot/imported/torso_walk.png-fb6e9ed3f3e4f50bc1bf2a4d8024fe39.bptc.ctex"]
+dest_files=["res://.godot/imported/torso_walk.png-fb6e9ed3f3e4f50bc1bf2a4d8024fe39.bptc.ctex", "res://.godot/imported/torso_walk.png-fb6e9ed3f3e4f50bc1bf2a4d8024fe39.astc.ctex"]
 
 [params]
 

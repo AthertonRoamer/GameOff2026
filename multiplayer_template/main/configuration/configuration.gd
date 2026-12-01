@@ -4,6 +4,7 @@ extends Resource
 
 @export_group("Ports")
 @export var server_port : int = 3000 #port that dedicated server hosts game on
+@export var server_ip : String = "159.89.237.170" #address of the dedicated server the online menu connects to
 @export var lobby_manager_port : int = 4000 #port that lobby manager on server/host uses to connect to sattelite lobby processes
 @export var starting_lobby_port : int = 5000 #each lobby hosts a game on a different port, starting here and incrementing per lobby
 @export_subgroup("LAN Server Browser")
@@ -20,6 +21,8 @@ extends Resource
 @export var lobby_manager_scene : PackedScene = preload("res://multiplayer_template/lobby_system/lobby_manager/lobby_manager.tscn")
 @export var lobby_database_scene : PackedScene = preload("res://multiplayer_template/lobby_system/lobby_database/lobby_database.tscn")
 @export var matchmaker_scene : PackedScene = preload("res://multiplayer_template/lobby_system/matchmaker/matchmaker.tscn")
+@export var empty_lobby_timeout : float = 60.0 #seconds a lobby launched by a lobby manager may sit with no members before its process closes; 0 or less keeps it open
+@export var max_server_lobbies : int = 3 #how many lobbies a dedicated server runs at once (about 350 MB of RAM each)
 
 @export_subgroup("Serialization Scripts")
 @export var lobby_data_script : Script = preload("res://multiplayer_template/lobby_system/lobby_data/lobby_data.gd")

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://s5o2d84830cp"
 path.bptc="res://.godot/imported/torso_back.png-2d173349d77448f6b59a15c5c89e268d.bptc.ctex"
+path.astc="res://.godot/imported/torso_back.png-2d173349d77448f6b59a15c5c89e268d.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://game/player/skin/shade/torso_back.png"
-dest_files=["res://.godot/imported/torso_back.png-2d173349d77448f6b59a15c5c89e268d.bptc.ctex"]
+dest_files=["res://.godot/imported/torso_back.png-2d173349d77448f6b59a15c5c89e268d.bptc.ctex", "res://.godot/imported/torso_back.png-2d173349d77448f6b59a15c5c89e268d.astc.ctex"]
 
 [params]
 

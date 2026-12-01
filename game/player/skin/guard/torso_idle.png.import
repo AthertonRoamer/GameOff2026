@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://uaarsdw8qfw2"
 path.bptc="res://.godot/imported/torso_idle.png-19916daad1691e651abca78f55bd0fbb.bptc.ctex"
+path.astc="res://.godot/imported/torso_idle.png-19916daad1691e651abca78f55bd0fbb.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://game/player/skin/guard/torso_idle.png"
-dest_files=["res://.godot/imported/torso_idle.png-19916daad1691e651abca78f55bd0fbb.bptc.ctex"]
+dest_files=["res://.godot/imported/torso_idle.png-19916daad1691e651abca78f55bd0fbb.bptc.ctex", "res://.godot/imported/torso_idle.png-19916daad1691e651abca78f55bd0fbb.astc.ctex"]
 
 [params]
 

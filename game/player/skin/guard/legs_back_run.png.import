@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c1kws7t7l01ux"
 path.bptc="res://.godot/imported/legs_back_run.png-6b4861e9f8ae63e37bffbe6e5ce1ba23.bptc.ctex"
+path.astc="res://.godot/imported/legs_back_run.png-6b4861e9f8ae63e37bffbe6e5ce1ba23.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://game/player/skin/guard/legs_back_run.png"
-dest_files=["res://.godot/imported/legs_back_run.png-6b4861e9f8ae63e37bffbe6e5ce1ba23.bptc.ctex"]
+dest_files=["res://.godot/imported/legs_back_run.png-6b4861e9f8ae63e37bffbe6e5ce1ba23.bptc.ctex", "res://.godot/imported/legs_back_run.png-6b4861e9f8ae63e37bffbe6e5ce1ba23.astc.ctex"]
 
 [params]
 

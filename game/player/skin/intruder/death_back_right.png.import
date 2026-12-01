@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://7akowwp2hmpi"
 path.bptc="res://.godot/imported/death_back_right.png-ccc6051b6c8e91fe1d52b7a48589edf8.bptc.ctex"
+path.astc="res://.godot/imported/death_back_right.png-ccc6051b6c8e91fe1d52b7a48589edf8.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://game/player/skin/intruder/death_back_right.png"
-dest_files=["res://.godot/imported/death_back_right.png-ccc6051b6c8e91fe1d52b7a48589edf8.bptc.ctex"]
+dest_files=["res://.godot/imported/death_back_right.png-ccc6051b6c8e91fe1d52b7a48589edf8.bptc.ctex", "res://.godot/imported/death_back_right.png-ccc6051b6c8e91fe1d52b7a48589edf8.astc.ctex"]
 
 [params]
 

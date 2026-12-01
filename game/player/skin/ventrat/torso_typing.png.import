@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dnb8h1vj5adng"
 path.bptc="res://.godot/imported/torso_typing.png-0bf115ecd59b99c5a3077c4ab67bbdbc.bptc.ctex"
+path.astc="res://.godot/imported/torso_typing.png-0bf115ecd59b99c5a3077c4ab67bbdbc.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://game/player/skin/ventrat/torso_typing.png"
-dest_files=["res://.godot/imported/torso_typing.png-0bf115ecd59b99c5a3077c4ab67bbdbc.bptc.ctex"]
+dest_files=["res://.godot/imported/torso_typing.png-0bf115ecd59b99c5a3077c4ab67bbdbc.bptc.ctex", "res://.godot/imported/torso_typing.png-0bf115ecd59b99c5a3077c4ab67bbdbc.astc.ctex"]
 
 [params]
 

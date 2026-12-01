@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://duagnmywpalj8"
 path.bptc="res://.godot/imported/torso_idle.png-87f4cdfc8867047a71123893fbc41d6c.bptc.ctex"
+path.astc="res://.godot/imported/torso_idle.png-87f4cdfc8867047a71123893fbc41d6c.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://game/player/skin/gunner/torso_idle.png"
-dest_files=["res://.godot/imported/torso_idle.png-87f4cdfc8867047a71123893fbc41d6c.bptc.ctex"]
+dest_files=["res://.godot/imported/torso_idle.png-87f4cdfc8867047a71123893fbc41d6c.bptc.ctex", "res://.godot/imported/torso_idle.png-87f4cdfc8867047a71123893fbc41d6c.astc.ctex"]
 
 [params]
 

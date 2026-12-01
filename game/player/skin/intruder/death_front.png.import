@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bkbp702ggb63o"
 path.bptc="res://.godot/imported/death_front.png-f34d2361531aa94113f59715911b344d.bptc.ctex"
+path.astc="res://.godot/imported/death_front.png-f34d2361531aa94113f59715911b344d.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://game/player/skin/intruder/death_front.png"
-dest_files=["res://.godot/imported/death_front.png-f34d2361531aa94113f59715911b344d.bptc.ctex"]
+dest_files=["res://.godot/imported/death_front.png-f34d2361531aa94113f59715911b344d.bptc.ctex", "res://.godot/imported/death_front.png-f34d2361531aa94113f59715911b344d.astc.ctex"]
 
 [params]
 

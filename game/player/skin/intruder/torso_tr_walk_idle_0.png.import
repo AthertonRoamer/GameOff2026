@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://d3bsqebxcfr85"
 path.bptc="res://.godot/imported/torso_tr_walk_idle_0.png-7c4a55d96d7b1eb03045fc775ce30749.bptc.ctex"
+path.astc="res://.godot/imported/torso_tr_walk_idle_0.png-7c4a55d96d7b1eb03045fc775ce30749.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://game/player/skin/intruder/torso_tr_walk_idle_0.png"
-dest_files=["res://.godot/imported/torso_tr_walk_idle_0.png-7c4a55d96d7b1eb03045fc775ce30749.bptc.ctex"]
+dest_files=["res://.godot/imported/torso_tr_walk_idle_0.png-7c4a55d96d7b1eb03045fc775ce30749.bptc.ctex", "res://.godot/imported/torso_tr_walk_idle_0.png-7c4a55d96d7b1eb03045fc775ce30749.astc.ctex"]
 
 [params]
 

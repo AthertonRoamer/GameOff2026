@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bsfil7p7qh4sm"
 path.bptc="res://.godot/imported/torso_tr_idle_typing_0.png-84be6f0d604858465948b88f07a229ec.bptc.ctex"
+path.astc="res://.godot/imported/torso_tr_idle_typing_0.png-84be6f0d604858465948b88f07a229ec.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://game/player/skin/shade/torso_tr_idle_typing_0.png"
-dest_files=["res://.godot/imported/torso_tr_idle_typing_0.png-84be6f0d604858465948b88f07a229ec.bptc.ctex"]
+dest_files=["res://.godot/imported/torso_tr_idle_typing_0.png-84be6f0d604858465948b88f07a229ec.bptc.ctex", "res://.godot/imported/torso_tr_idle_typing_0.png-84be6f0d604858465948b88f07a229ec.astc.ctex"]
 
 [params]
 
