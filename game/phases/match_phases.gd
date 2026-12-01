@@ -23,6 +23,7 @@ var _phases : Array[MatchPhase] = []
 var _index : int = -1 #the running phase, -1 before run() and once finished
 var _end_ticks : Dictionary = {} #phase index -> the tick it ends on, once the lobby has said so (kept by index: a late peer may hear of the next one early)
 var _running : bool = false
+var _stopped : bool = false #quiesced: the game is being unloaded, so late messages are ignored
 
 @onready var cover : CanvasLayer = get_node_or_null("Cover")
 
@@ -38,7 +39,7 @@ func run(start_tick : int) -> void:
 	for child : Node in get_children():
 		if child is MatchPhase:
 			_phases.append(child)
-	_end_ticks.clear()
+	#(_end_ticks is kept: a peer that loaded late may have heard when the first phases end before it got here, and then catches up through them)
 	_running = true
 	if not NetworkTime.on_tick.is_connected(_on_tick):
 		NetworkTime.on_tick.connect(_on_tick)
@@ -57,6 +58,7 @@ func is_running() -> bool:
 func quiesce() -> void:
 	var phase : MatchPhase = current_phase()
 	_running = false
+	_stopped = true
 	_index = -1
 	if NetworkTime.on_tick.is_connected(_on_tick):
 		NetworkTime.on_tick.disconnect(_on_tick)
@@ -89,6 +91,13 @@ func _start_phase(index : int, tick : int) -> void:
 	phase_changed.emit(phase)
 
 
+##While the lobby waits for every player to load with their clock in step (RollbackGameManager.waiting_for_players): the cover says how many are ready.
+func show_waiting(ready : int, total : int) -> void:
+	var label : Label = cover.get_node_or_null("Waiting") as Label if cover != null else null
+	if label != null:
+		label.text = "Waiting for the other players... (%d/%d ready)" % [ready, total]
+
+
 ##Takes the loading cover away. Called when the first phase starts or play begins (Game calls it too when it skips the phases).
 func hide_cover() -> void:
 	if cover != null:
@@ -115,5 +124,7 @@ func _is_lobby() -> bool:
 
 @rpc("authority", "call_remote", "reliable")
 func _schedule_end_remote(index : int, tick : int) -> void:
-	if _running and index >= _index:
-		_end_ticks[index] = tick #a tick that has already passed is caught up on the next one
+	#Kept even before run(): a client that loaded late can hear that the role reveal (and more) has ended before its own start tick comes.
+	#Dropping it left that client on the first phase for good. A tick that has already passed is caught up on the next one.
+	if not _stopped and index >= maxi(_index, 0):
+		_end_ticks[index] = tick
