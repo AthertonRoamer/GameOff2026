@@ -601,8 +601,8 @@ offset_bottom = 369.0
 mouse_filter = 2
 script = ExtResource("11_region")
 display_name = "Core"
-shared = true
 colour = Color(0.702, 0.6706, 0.5765, 1)
+shared = true
 
 [node name="east" type="Control" parent="Regions" unique_id=1855467662]
 custom_minimum_size = Vector2(220, 44)
@@ -1706,20 +1706,24 @@ position = Vector2(866, 698)
 
 [node name="TurretRingNorthWest" parent="Props" unique_id=733636651 instance=ExtResource("13_turret")]
 light_mask = 4
+texture_filter = 4
 position = Vector2(232, 320)
 facing_degrees = 45.0
 
 [node name="TurretRingSouthEast" parent="Props" unique_id=41704346 instance=ExtResource("13_turret")]
 light_mask = 4
+texture_filter = 4
 position = Vector2(1517, 901)
 facing_degrees = 225.0
 
 [node name="TurretVault" parent="Props" unique_id=650490638 instance=ExtResource("13_turret")]
 light_mask = 4
+texture_filter = 4
 position = Vector2(340, 720)
 
 [node name="TurretRecords" parent="Props" unique_id=1912531539 instance=ExtResource("13_turret")]
 light_mask = 4
+texture_filter = 4
 position = Vector2(1672, 958)
 facing_degrees = 160.0
 

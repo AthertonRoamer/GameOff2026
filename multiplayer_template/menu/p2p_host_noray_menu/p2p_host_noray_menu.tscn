@@ -183,6 +183,7 @@ visible = false
 layout_mode = 2
 text = "Connecting..."
 horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="GameIDInput" type="LineEdit" parent="SubMenuHolder/ClientMenu/VBoxContainer" unique_id=1217014923]
 layout_mode = 2
