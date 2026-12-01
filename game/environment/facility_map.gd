@@ -417,6 +417,18 @@ func spawn_point(room_id : String, spawn_kind : int) -> Vector2:
 	return rooms[room_id]["spawns"].get(spawn_kind, room_center_px(room_id))
 
 
+##The rooms an artifact starts in: every room with an ArtifactLocation in it, wherever that node sits under the map (ArtifactPlacer puts an artifact on
+##each one), whatever the room's kind. Worked out from the nodes each time, so moving one moves the room.
+func relic_rooms() -> Array[String]:
+	var result : Array[String] = []
+	for spot : Node in find_children("*", "Marker2D", true, false):
+		if spot is ArtifactLocation:
+			var id : String = room_at(to_local((spot as Node2D).global_position))
+			if id != "" and not result.has(id):
+				result.append(id)
+	return result
+
+
 func rooms_of_kind(kind : String) -> Array[String]:
 	var result : Array[String] = []
 	for id : String in rooms:

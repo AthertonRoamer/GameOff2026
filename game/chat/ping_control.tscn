@@ -24,7 +24,7 @@ text = "PING TO GUARDS"
 [node name="Label" type="LineEdit" parent="Box/Panel/Rows"]
 custom_minimum_size = Vector2(264, 0)
 layout_mode = 2
-placeholder_text = "Label (optional)"
+placeholder_text = "Label"
 context_menu_enabled = false
 caret_blink = true
 
@@ -32,4 +32,4 @@ caret_blink = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6627451, 0.6431373, 0.58431375, 1)
 theme_override_font_sizes/font_size = 11
-text = "Enter or middle click: place   -   Esc: cancel"
+text = "Enter or middle click: label   -   Esc: leave unlabeled"

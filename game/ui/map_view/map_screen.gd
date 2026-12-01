@@ -3,8 +3,7 @@ extends Control
 
 ##The facility map the player opens with the map key (Caps Lock): the same map as a control panel's screen (rooms and where you are; scroll it by dragging, zoom with the
 ##wheel), without the doors to click. The game goes on behind it. The key (or Esc) closes it. Put it on the HUD, set `facility` and `player`.
-##The treasure rooms that held a relic when the match started are outlined in yellow for everyone (mark_relic_rooms, RelicRoomsLayer); the outline stays
-##when a relic is carried off. The target exit is outlined in green for intruders only: not for a guard who is secretly attacking, although their game
+##The rooms with a place for a relic (an ArtifactLocation) are yellow for everyone (RelicRoomsLayer); they stay yellow when a relic is carried off. The target exit is outlined in green for intruders only: not for a guard who is secretly attacking, although their game
 ##knows it too (`exit_chooser` knows it on every attacker's game, DesignatedExitChooser; never on a defender's).
 
 const BG_DIM : Color = Color(0.03, 0.04, 0.05, 0.78)
@@ -64,18 +63,6 @@ func shows_exit_to(viewer : Node2D) -> bool:
 	if not exit_needs_intruder:
 		return true
 	return viewer is Player and (viewer as Player).role != null and (viewer as Player).role.is_intruder()
-
-
-##Outlines the treasure rooms (kind Item) that have a relic at one of these positions. Called once, when the relics are placed at the start of the match
-##(ArtifactPlacer.placed): the outlines stay as they are when a relic is carried off.
-func mark_relic_rooms(positions : PackedVector2Array) -> void:
-	var ids : Array[String] = []
-	if facility != null:
-		for at : Vector2 in positions:
-			var id : String = facility.room_at(facility.to_local(at))
-			if id != "" and facility.rooms[id]["kind"] == "item" and not ids.has(id):
-				ids.append(id)
-	relic_rooms_layer.rooms = ids
 
 
 func close() -> void:

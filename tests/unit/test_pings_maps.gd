@@ -95,7 +95,7 @@ func _ready() -> void:
 		intel.add_ping(0, "Ann", Vector2(i, 0), "spot %d" % i)
 	intel.add_ping(1, "Zed", Vector2.ZERO, "")
 	check(intel.pings.size() == intel.pings_per_player + 1 and intel.pings[0]["label"] == "spot 2", "a player's oldest pings make way")
-	check(PingsLayer.caption(intel.pings[0]) == "spot 2" and PingsLayer.caption(intel.pings[-1]) == "Zed", "a ping shows its label, or who placed it")
+	check(PingsLayer.caption(intel.pings[0]) == "Ann - spot 2" and PingsLayer.caption(intel.pings[-1]) == "Zed", "a ping shows who placed it and its label, or just who placed it")
 	intel.ping_seconds = 0.2
 	await get_tree().create_timer(0.35).timeout
 	await get_tree().process_frame
@@ -129,6 +129,28 @@ func _test_box_and_chat(player : Player) -> void:
 	box.open(Vector2.ZERO, Vector2.ZERO)
 	box.close()
 	check(relay.sent.size() == 1, "closing sends nothing")
+	box.open(Vector2.ZERO, Vector2.ZERO)
+	box.place()
+	check(relay.sent.size() == 1, "naming it nothing sends nothing")
+	relay.sent.clear()
+	box.click(Vector2(70, 80), Vector2(300, 300))
+	check(relay.sent == [[1, Vector2(70, 80), ""]] and not box.is_open() and not player.input.typing, "a middle click places an unnamed ping at once")
+	box.click(Vector2(71, 80), Vector2(302, 300))
+	check(relay.sent.size() == 1 and box.is_open(), "a second one on the same spot opens the box to name it")
+	(box.get_node("Box/Panel/Rows/Label") as LineEdit).text = "vent"
+	box.place()
+	check(relay.sent.size() == 2 and relay.sent[1] == [1, Vector2(70, 80), "vent"] and not box.is_open(), "naming it sends the same ping with the name")
+	box.click(Vector2(70, 80), Vector2(300, 300))
+	box.click(Vector2(500, 80), Vector2(700, 300))
+	check(relay.sent.size() == 4 and not box.is_open(), "a quick middle click somewhere else places another ping")
+	await get_tree().create_timer(PingControl.LABEL_SECONDS + 0.1).timeout
+	box.click(Vector2(500, 80), Vector2(700, 300))
+	check(relay.sent.size() == 5 and not box.is_open(), "a slow second click places another ping")
+	box._last_msec = -1
+	relay.sent.clear()
+	var intel : MapIntel = MapIntel.new()
+	check(intel.add_ping(1, "Ann", Vector2(5, 5), "") and not intel.add_ping(1, "Ann", Vector2(5, 5), "door") and intel.pings.size() == 1 and intel.pings[0]["label"] == "door", "a named ping takes the unnamed one's place")
+	intel.free()
 
 	var chat : ChatWindow = hud.chat
 	chat.idle_hide_seconds = 0.3

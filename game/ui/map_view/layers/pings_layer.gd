@@ -1,7 +1,7 @@
 class_name PingsLayer
 extends MapLayer
 
-##The pings (MapIntel.pings): a marker in the colour of the channel it was sent on (green guards, red intruders), with its label, or the sender's name if it has none.
+##The pings (MapIntel.pings): a marker in the colour of the channel it was sent on (green guards, red intruders), with the sender's name and its label ("Ann - here"), or just the name if it has none.
 ##With `clamp_to_view` (the minimap) a ping outside the map's window sits on its edge, so it still shows which way it is.
 
 const COLOURS : Array[Color] = [Color("#3ddc6a"), Color("#ff3b3b")] #by ChatRules.Channel, as the chat's tabs
@@ -18,7 +18,7 @@ static func colour_of(channel : int) -> Color:
 
 
 static func caption(ping : Dictionary) -> String:
-	return String(ping["label"]) if String(ping["label"]) != "" else String(ping["sender"])
+	return "%s - %s" % [ping["sender"], ping["label"]] if String(ping["label"]) != "" else String(ping["sender"])
 
 
 func _process(_delta : float) -> void:

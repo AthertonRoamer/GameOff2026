@@ -82,11 +82,6 @@ func bind_exit(exit_chooser : DesignatedExitChooser) -> void:
 	map_screen.exit_chooser = exit_chooser
 
 
-## The full map outlines the treasure rooms the relics are placed in at the start of the match, and keeps them outlined after a relic is taken.
-func bind_relics(placer : ArtifactPlacer) -> void:
-	placer.placed.connect(map_screen.mark_relic_rooms)
-
-
 ## Guards see the power: the readout of the region they stand in, and every region's power on the full map.
 func bind_power(grid : PowerGrid) -> void:
 	power_readout.grid = grid
@@ -255,5 +250,5 @@ func bind_pings(relay : ChatRelay, intel : MapIntel, viewer : Callable) -> void:
 	ping_control.relay = relay
 	ping_control.listen_to(intel)
 	relay.ping_received.connect(func(channel : int, sender : String, at : Vector2, label : String, _own : bool) -> void:
-		intel.add_ping(channel, sender, at, label)
-		chat.chime())
+		if intel.add_ping(channel, sender, at, label): #(a ping given a label after it was placed does not chime again)
+			chat.chime())

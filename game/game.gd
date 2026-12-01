@@ -158,7 +158,6 @@ func _ready() -> void:
 	player_hud.bind_hitscan(level.hitscan)
 	player_hud.bind_map(level.facility)
 	player_hud.bind_exit(exit_chooser) #the target exit on the full map, for intruders only
-	player_hud.bind_relics(artifact_placer) #the treasure rooms the relics start in, on the full map
 	player_hud.bind_power(level.power)
 	level.power.region_power_changed.connect(_announce_power) #(every peer works the power out itself, so each tells its own player)
 	player_hud.bind_medicine(abilities) #a medic's bar: how long until their next dose
@@ -633,7 +632,6 @@ func _setup_map_intel() -> void:
 	map_intel.control = level.control
 	map_intel.abilities = abilities
 	map_intel.exit_chooser = exit_chooser
-	artifact_placer.placed.connect(func(_positions : PackedVector2Array) -> void: map_intel.relic_rooms = player_hud.map_screen.relic_rooms_layer.rooms) #(after the full map has marked them: bind_relics came first)
 	player_hud.bind_pings(chat_relay, map_intel, map_intel.viewer)
 
 
