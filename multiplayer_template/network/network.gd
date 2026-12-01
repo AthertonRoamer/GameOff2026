@@ -24,6 +24,7 @@ signal server_disconnected
 
 @export var port : int = 3000
 @export var max_clients : int = 32
+@export var bind_ip : String = "*" #the address a server listens on: "*" for every network, "127.0.0.1" for this machine only
 
 @export var server_browser : ServerBrowser
 
@@ -88,6 +89,7 @@ func initiate_enet_server() -> void:
 	close_peer()
 	is_server = true
 	peer = ENetMultiplayerPeer.new()
+	peer.set_bind_ip(bind_ip)
 	var ok = peer.create_server(port, max_clients)
 	if ok != OK:
 		Main.output("Failed to create server. Error " + str(ok))
@@ -126,6 +128,10 @@ func initiate_enet_client(ip : String) -> void:
 func close_peer() -> void:
 	if multiplayer.multiplayer_peer.get_connection_status() != MultiplayerPeer.CONNECTION_DISCONNECTED:
 		multiplayer.multiplayer_peer.close()
+		if scope == Scope.Global:
+			#netfox only stops its clock when the server drops us, not when we close the peer ourselves. Left running, it would keep
+			#this connection's time when we connect somewhere else (from the server to a lobby), and refuse to sync to the new host
+			NetworkTime.stop()
 		peer_closed.emit()
 	refuse_new_connections = false
 	is_server = false

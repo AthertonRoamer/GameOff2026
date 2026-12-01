@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://xq5n5lpbopw5"
 path.bptc="res://.godot/imported/death_back_right.png-5076b247878ed58acb9af2fcdb34bced.bptc.ctex"
+path.astc="res://.godot/imported/death_back_right.png-5076b247878ed58acb9af2fcdb34bced.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://game/player/skin/gunner/death_back_right.png"
-dest_files=["res://.godot/imported/death_back_right.png-5076b247878ed58acb9af2fcdb34bced.bptc.ctex"]
+dest_files=["res://.godot/imported/death_back_right.png-5076b247878ed58acb9af2fcdb34bced.bptc.ctex", "res://.godot/imported/death_back_right.png-5076b247878ed58acb9af2fcdb34bced.astc.ctex"]
 
 [params]
 

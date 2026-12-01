@@ -23,7 +23,9 @@ func open() -> void:
 	Main.main.add_child(matchmaker, true)
 	
 	Main.output("Opening server mode")
-	
+	if Main.has_arg_option("--launch-server"): #so a headless server starts serving without menu clicks
+		launch_server()
+
 	
 func close() -> void:
 	close_server()
@@ -48,8 +50,8 @@ func close_server() -> void:
 	Network.server_browser.stop_broadcast()
 	
 	
-func launch_lobby() -> void:
-	lobby_manager.launch_lobby()
+func launch_lobby(extra_args : Array[String] = []) -> int: #returns the new lobby's port
+	return lobby_manager.launch_lobby(extra_args)
 	
 	
 func get_additional_lobby_args() -> Array[String]:

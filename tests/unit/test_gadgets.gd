@@ -84,7 +84,8 @@ func _ready() -> void:
 	check(TRIPWIRE.click_use == Item.ClickUse.PLACE and HACKER.click_use == Item.ClickUse.PLACE, "a tripwire and a coms hacker are put down")
 	check(NIGHT_VISION.click_use == Item.ClickUse.NONE and RADAR.click_use == Item.ClickUse.NONE, "night vision and the radar work while carried")
 	var listed : Array[Item] = game.item_spawner.items()
-	check([KNIFE, SMOKE, TRIPWIRE, HACKER, NIGHT_VISION, RADAR].all(func(item : Item) -> bool: return listed.has(item)), "all six can be found on the map")
+	check([KNIFE, SMOKE, HACKER, NIGHT_VISION, RADAR].all(func(item : Item) -> bool: return listed.has(item)), "the gadgets can be found on the map")
+	check(not listed.has(TRIPWIRE), "the tripwire does not turn up on the map")
 
 	#the rooms' own lists
 	var rooms : Array[FacilityRoom] = map.room_nodes().filter(func(room : FacilityRoom) -> bool: return not room.is_exit() and map.has_room(room.room_id()))

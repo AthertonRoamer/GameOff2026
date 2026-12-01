@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://3mb4knejqsdc"
 path.bptc="res://.godot/imported/legs_tr_side_run_idle_6.png-68fd40548788be8b7e4b021cda6cf281.bptc.ctex"
+path.astc="res://.godot/imported/legs_tr_side_run_idle_6.png-68fd40548788be8b7e4b021cda6cf281.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://game/player/skin/guard/legs_tr_side_run_idle_6.png"
-dest_files=["res://.godot/imported/legs_tr_side_run_idle_6.png-68fd40548788be8b7e4b021cda6cf281.bptc.ctex"]
+dest_files=["res://.godot/imported/legs_tr_side_run_idle_6.png-68fd40548788be8b7e4b021cda6cf281.bptc.ctex", "res://.godot/imported/legs_tr_side_run_idle_6.png-68fd40548788be8b7e4b021cda6cf281.astc.ctex"]
 
 [params]
 

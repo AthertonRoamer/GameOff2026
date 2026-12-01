@@ -245,14 +245,80 @@ func _ready() -> void:
 	check(game.level.sound.hum_count() == hums_before + 1, "and it hums")
 	if placed.size() == 1:
 		var down : Pickup = placed[0]
-		check(down.get_prompt().contains("pick up"), "E picks it up (%s)" % down.get_prompt())
+		game.level.player_lookup = pickups.player_lookup #(the lobby checks who works it)
+		var key : String = PortableGeneratorItem.key_of(down)
+		var body : PortableGeneratorBody = down.get_node("Generator/Body")
+		check(body.is_in_group(HitscanManager.SHOOTABLE_GROUP) and not down.is_in_group(PlayerInteractor.GROUP), "its body takes the E and the shots")
 		technician.input.active = true
+		technician.global_position = down.global_position
 		technician.interactor._find_target()
-		check(technician.interactor.target == down, "standing on it, the technician is shown the prompt to pick it up")
+		check(technician.interactor.target == body, "standing on it, the technician is shown its prompt")
+		check(body.get_prompt().contains("pick up") and body.get_prompt().contains("Hold E   turn the generator off"), "tap E picks it up, hold E turns it off (%s)" % body.get_prompt())
+		#turned off by holding E, and on again
+		grid._decide_portable_hold(6, key, true)
+		grid._portable_holds[6]["since"] -= 10000
+		grid._decide_portable_finish(6, key)
+		check(not grid.is_portable_running(key) and is_equal_approx(grid.local_supply(region), before), "held E turns it off: the region loses its power")
+		check(game.level.sound.hum_count() == hums_before, "and it falls quiet")
+		check(body.get_prompt().contains("Hold E   start the generator"), "off, hold E starts it (%s)" % body.get_prompt())
+		grid._decide_portable_hold(6, key, true)
+		grid._decide_portable_finish(6, key)
+		check(not grid.is_portable_running(key), "let go too soon, it does not start")
+		grid._decide_portable_hold(6, key, true)
+		grid._portable_holds[6]["since"] -= 10000
+		grid._decide_portable_finish(6, key)
+		check(grid.is_portable_running(key) and is_equal_approx(grid.local_supply(region), before + normal), "held long enough, it starts again")
+		#shot: damaged, then shot down; nobody can carry it off then, and only a guard repairs it
+		body.take_damage(grid.portable_max_health() * 0.4)
+		check(grid.is_portable_running(key) and grid.portable_health(key) < grid.portable_max_health(), "a shot damages it, still running")
+		body.take_damage(grid.portable_max_health())
+		check(grid.portable_state(key) == Generator.State.DESTROYED and is_equal_approx(grid.local_supply(region), before), "shot down, it stops")
+		check(not down.can_interact(technician) and not body.can_take(technician), "shot down, it can't be picked up")
+		check(body.can_work(technician) and not body.can_work(intruder), "a guard can repair it, an intruder can't")
+		check(body.get_prompt().contains("repair") and not body.get_prompt().contains("pick up"), "its prompt says repair (%s)" % body.get_prompt())
+		grid._decide_portable_hold(6, key, true)
+		grid._portable_holds[6]["since"] -= 10000
+		grid._decide_portable_finish(6, key)
+		check(grid.is_portable_running(key) and is_equal_approx(grid.portable_health(key), grid.portable_max_health()), "repaired, it runs again at full health")
 		pickups._decide(6, down.pickup_id)
 		settle()
 		check(slot_of(technician, generator_item) >= 0 and grid.portables.is_empty() and is_equal_approx(grid.local_supply(region), before), "picked up, it is back in a slot and the region loses its power")
 		check(game.level.sound.hum_count() == hums_before, "and its hum stops")
+
+	#one found lying about, or fallen from a dead technician, is off
+	var found : Pickup = pickups.spawn(generator_item, here + Vector2(0, 50))
+	check(not grid.is_portable_running(PortableGeneratorItem.key_of(found)) and grid.portable_state(PortableGeneratorItem.key_of(found)) == Generator.State.OFF and is_equal_approx(grid.local_supply(region), before), "one found on the map is off")
+	check(game.level.sound.hum_count() == hums_before, "and quiet")
+	#tap E picks it up; held past a tap, it works the generator instead
+	var carried : Callable = func() -> int: return technician.inventory.slots.filter(func(i : Item) -> bool: return i is PortableGeneratorItem).size()
+	var carried_before : int = carried.call()
+	technician.global_position = found.global_position
+	var peer_one : Player = players[1]
+	players[1] = technician #(the interactor asks the lobby as this peer, 1 offline)
+	var found_body : PortableGeneratorBody = found.get_node("Generator/Body")
+	Input.action_press("player_interact")
+	technician.interactor.start_hold(found_body)
+	technician.interactor._continue_hold(PlayerInteractor.TAP_SECONDS + 0.05)
+	check(not grid._portable_holds.is_empty() and technician.interactor.holding == found_body, "held past a tap, E works the generator (the lobby is told the hold began)")
+	Input.action_release("player_interact")
+	technician.interactor._continue_hold(0.05)
+	check(grid._portable_holds.is_empty() and technician.interactor.holding == null, "let go, the hold ends")
+	technician.interactor.start_hold(found_body)
+	technician.interactor._continue_hold(0.05) #(E is not held: let go at once)
+	settle()
+	check(carried.call() == carried_before + 1 and not pickups.get_pickups().has(found), "a tap of E picks it up")
+	players[1] = peer_one
+	#a technician who dies drops what they carry: the generators fall off
+	technician.health = 0.0
+	pickups.drop_all(technician)
+	settle()
+	var fallen : Array = pickups_of(PortableGeneratorItem)
+	check(not fallen.is_empty() and fallen.all(func(p : Pickup) -> bool: return grid.portable_state(PortableGeneratorItem.key_of(p)) == Generator.State.OFF) and is_equal_approx(grid.local_supply(region), before), "fallen from a dead technician, it is off")
+	for p : Pickup in fallen:
+		pickups._apply({"kind": "destroy", "id": p.pickup_id})
+	technician.health = 100.0
+	pickups.give(technician, [generator_item] as Array[Item])
+	settle()
 
 	#the technician opens and closes the door they stand next to; closing needs power
 	var control : FacilityControl = game.level.control

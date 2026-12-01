@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dqgpdpgc228j3"
 path.bptc="res://.godot/imported/torso_tr_idle_back_run_0.png-603313d0f8137b60ace987924f18cbe4.bptc.ctex"
+path.astc="res://.godot/imported/torso_tr_idle_back_run_0.png-603313d0f8137b60ace987924f18cbe4.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://game/player/skin/electrician/torso_tr_idle_back_run_0.png"
-dest_files=["res://.godot/imported/torso_tr_idle_back_run_0.png-603313d0f8137b60ace987924f18cbe4.bptc.ctex"]
+dest_files=["res://.godot/imported/torso_tr_idle_back_run_0.png-603313d0f8137b60ace987924f18cbe4.bptc.ctex", "res://.godot/imported/torso_tr_idle_back_run_0.png-603313d0f8137b60ace987924f18cbe4.astc.ctex"]
 
 [params]
 

@@ -10,7 +10,7 @@
 script = ExtResource("1_role")
 role_name = "Technician"
 color = Color(0.7961, 0.6824, 0.3216, 1)
-description = "Carries a portable generator: put it down (choose it and click, or drop it with G) and it powers the region it stands in; E picks it up again. Opens and closes any door they stand next to with E (closing needs power)."
+description = "Carries a portable generator: put it down (choose it and click, or drop it with G) and it starts up and powers the region it stands in. Hold E on it to turn it off or on; tap E to pick it up again. Opens and closes any door they stand next to with E (closing needs power)."
 skin = "electrician"
 portrait = ExtResource("9_portrait")
 starting_items = Array[ExtResource("2_item")]([ExtResource("3_gun"), ExtResource("4_generator")])

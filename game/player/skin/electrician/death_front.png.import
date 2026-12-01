@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dajogf73t5ibr"
 path.bptc="res://.godot/imported/death_front.png-e1bffc4ee339e713be7344da48da1e5d.bptc.ctex"
+path.astc="res://.godot/imported/death_front.png-e1bffc4ee339e713be7344da48da1e5d.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://game/player/skin/electrician/death_front.png"
-dest_files=["res://.godot/imported/death_front.png-e1bffc4ee339e713be7344da48da1e5d.bptc.ctex"]
+dest_files=["res://.godot/imported/death_front.png-e1bffc4ee339e713be7344da48da1e5d.bptc.ctex", "res://.godot/imported/death_front.png-e1bffc4ee339e713be7344da48da1e5d.astc.ctex"]
 
 [params]
 

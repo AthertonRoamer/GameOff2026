@@ -85,7 +85,6 @@
 [ext_resource type="Resource" path="res://game/items/radar/radar.tres" id="item_rooms_radar"]
 [ext_resource type="Script" uid="uid://bxfppo4qrd3nm" path="res://game/environment/facility_item_rooms.gd" id="item_rooms_script"]
 [ext_resource type="Resource" path="res://game/items/smoke_bomb/smoke_bomb.tres" id="item_rooms_smoke"]
-[ext_resource type="Resource" path="res://game/items/tripwire/tripwire.tres" id="item_rooms_tripwire"]
 [ext_resource type="Script" uid="uid://cwn71j7krn0x6" path="res://game/environment/facility_room_rect.gd" id="rect_script"]
 [ext_resource type="PackedScene" path="res://game/turrets/turret.tscn" id="wings_turret"]
 
@@ -1409,7 +1408,7 @@ offset_right = 220.0
 offset_bottom = -44.0
 mouse_filter = 2
 script = ExtResource("item_rooms_script")
-items = Array[ExtResource("item_rooms_item")]([ExtResource("item_rooms_medicine"), ExtResource("item_rooms_ammo"), ExtResource("item_rooms_generator"), ExtResource("item_rooms_knife"), ExtResource("item_rooms_smoke"), ExtResource("item_rooms_tripwire"), ExtResource("item_rooms_hacker"), ExtResource("item_rooms_night_vision"), ExtResource("item_rooms_radar")])
+items = Array[ExtResource("item_rooms_item")]([ExtResource("item_rooms_medicine"), ExtResource("item_rooms_ammo"), ExtResource("item_rooms_generator"), ExtResource("item_rooms_knife"), ExtResource("item_rooms_smoke"), ExtResource("item_rooms_hacker"), ExtResource("item_rooms_night_vision"), ExtResource("item_rooms_radar")])
 
 [node name="Doors" type="Node2D" parent="." unique_id=2009482512]
 z_index = 1

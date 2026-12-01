@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://k5o55qhxm72"
 path.bptc="res://.godot/imported/torso_side_run.png-8802021ed5e2487c70e0524ea5b12314.bptc.ctex"
+path.astc="res://.godot/imported/torso_side_run.png-8802021ed5e2487c70e0524ea5b12314.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://game/player/skin/electrician/torso_side_run.png"
-dest_files=["res://.godot/imported/torso_side_run.png-8802021ed5e2487c70e0524ea5b12314.bptc.ctex"]
+dest_files=["res://.godot/imported/torso_side_run.png-8802021ed5e2487c70e0524ea5b12314.bptc.ctex", "res://.godot/imported/torso_side_run.png-8802021ed5e2487c70e0524ea5b12314.astc.ctex"]
 
 [params]
 

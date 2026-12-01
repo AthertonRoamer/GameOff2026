@@ -182,6 +182,8 @@ func update_remote_lobby_member_data(new_member_data : Array) -> void:
 			if absent:
 				Main.output("Member left: " + str(old_member.serialize_to_dictionary()))
 				member_left.emit(old_member)
+				if has_authority == false and members.size() > 0 and members[0].id == multiplayer.get_unique_id():
+					trigger_inquire_authority() #the member with authority may have left, and authority passes on to the first member
 		#for absent_member in absent_members:
 			#Main.output("Member left: " + str(absent_member.serialize_to_dictionary()))
 			#member_left.emit(absent_member)

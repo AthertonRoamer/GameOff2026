@@ -31,7 +31,7 @@ func set_seen(value : float) -> void:
 
 
 func can_interact(player : Player) -> bool:
-	return not can_take.is_valid() or can_take.call(player)
+	return item.can_take_from_floor(self) and (not can_take.is_valid() or can_take.call(player))
 
 
 ##Close enough, and no wall or closed door in between.

@@ -59,8 +59,13 @@ func take_prompt() -> String:
 	return "E to pick up %s" % item_name
 
 
+## Whether this one on the floor may be taken now, whoever asks (a shot-down portable generator may not, until it is repaired).
+func can_take_from_floor(_pickup : Pickup) -> bool:
+	return true
+
+
 ## Called on every peer when it comes to lie on the floor (dropped, placed or put there at the start), and when it leaves it (taken, or the game ending).
-## The portable generator runs while it is down.
+## A portable generator put down on purpose runs while it is down.
 func on_floor(_pickup : Pickup, _control : PickupControl) -> void:
 	pass
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dq5dqt6mfjwk4"
 path.bptc="res://.godot/imported/torso_tr_run_back_run_6.png-60e2b1a4a961d52a182075f0d335f648.bptc.ctex"
+path.astc="res://.godot/imported/torso_tr_run_back_run_6.png-60e2b1a4a961d52a182075f0d335f648.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://game/player/skin/ventrat/torso_tr_run_back_run_6.png"
-dest_files=["res://.godot/imported/torso_tr_run_back_run_6.png-60e2b1a4a961d52a182075f0d335f648.bptc.ctex"]
+dest_files=["res://.godot/imported/torso_tr_run_back_run_6.png-60e2b1a4a961d52a182075f0d335f648.bptc.ctex", "res://.godot/imported/torso_tr_run_back_run_6.png-60e2b1a4a961d52a182075f0d335f648.astc.ctex"]
 
 [params]
 

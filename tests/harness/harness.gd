@@ -79,6 +79,8 @@ func _ready() -> void:
 		role = "lobby"
 		use_rollback = true
 	main_node = MAIN_SCENE.instantiate()
+	#the harness opens its modes itself. The online menu would connect to the server on its own, the old menu waits for clicks
+	main_node.configuration.menu_scene = load("res://multiplayer_template/menu/p2p_host_noray_menu/p2p_host_noray_menu.tscn")
 	if use_rollback:
 		apply_rollback_overrides(main_node)
 	get_tree().root.add_child.call_deferred(main_node) #must be /root/Main so RPC node paths match the lobby instance
@@ -456,6 +458,8 @@ func run_host() -> void:
 			await get_tree().create_timer(1.5).timeout
 		if OS.has_environment("HARNESS_MATCH"): #the match setup the host menu would send, as JSON: {"map": 1, "mode": 1, "debug": false}
 			mode.lobby.trigger_set_match_settings(JSON.parse_string(OS.get_environment("HARNESS_MATCH")))
+		else: #the scenarios were written on the small map; a real match now starts on Standard (MatchSettings.DEFAULT_MAP)
+			mode.lobby.trigger_set_match_settings({"map": 0})
 		mode.lobby.trigger_request_begin_game()
 		if not await wait_until(func(): return mode.lobby.game_manager.in_game):
 			return fail("game never started")

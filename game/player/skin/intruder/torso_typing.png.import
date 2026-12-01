@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://7xbu50djyo8y"
 path.bptc="res://.godot/imported/torso_typing.png-6e2521cb2808ee04972ab62413b0d06c.bptc.ctex"
+path.astc="res://.godot/imported/torso_typing.png-6e2521cb2808ee04972ab62413b0d06c.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://game/player/skin/intruder/torso_typing.png"
-dest_files=["res://.godot/imported/torso_typing.png-6e2521cb2808ee04972ab62413b0d06c.bptc.ctex"]
+dest_files=["res://.godot/imported/torso_typing.png-6e2521cb2808ee04972ab62413b0d06c.bptc.ctex", "res://.godot/imported/torso_typing.png-6e2521cb2808ee04972ab62413b0d06c.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bjpaumgpgy6o8"
 path.bptc="res://.godot/imported/death_front_right.png-295c661bab16c9d37a01174b7c9841e6.bptc.ctex"
+path.astc="res://.godot/imported/death_front_right.png-295c661bab16c9d37a01174b7c9841e6.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://game/player/skin/shade/death_front_right.png"
-dest_files=["res://.godot/imported/death_front_right.png-295c661bab16c9d37a01174b7c9841e6.bptc.ctex"]
+dest_files=["res://.godot/imported/death_front_right.png-295c661bab16c9d37a01174b7c9841e6.bptc.ctex", "res://.godot/imported/death_front_right.png-295c661bab16c9d37a01174b7c9841e6.astc.ctex"]
 
 [params]
 

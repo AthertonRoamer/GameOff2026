@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c5x8j425tgku0"
 path.bptc="res://.godot/imported/torso_walk.png-bcdeb1758f656828e2664ca85f0c9578.bptc.ctex"
+path.astc="res://.godot/imported/torso_walk.png-bcdeb1758f656828e2664ca85f0c9578.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://game/player/skin/gunner/torso_walk.png"
-dest_files=["res://.godot/imported/torso_walk.png-bcdeb1758f656828e2664ca85f0c9578.bptc.ctex"]
+dest_files=["res://.godot/imported/torso_walk.png-bcdeb1758f656828e2664ca85f0c9578.bptc.ctex", "res://.godot/imported/torso_walk.png-bcdeb1758f656828e2664ca85f0c9578.astc.ctex"]
 
 [params]
 

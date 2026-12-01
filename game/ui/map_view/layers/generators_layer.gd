@@ -1,11 +1,10 @@
 class_name GeneratorsLayer
 extends MapLayer
 
-##The generators, as small squares coloured by state: grey off, amber running, red shot down. A portable generator
-##put down on the floor (PowerGrid.portables) is a smaller amber square with a bolt-white dot. Needs `grid`.
+##The facility's generators, as small squares coloured by state: grey off, amber running, red shot down. Needs `grid`.
+##Portable generators are not drawn: one on the floor is an item lying about, and no map shows those.
 
 @export var size_px : float = 11.0 ## a generator's square on screen
-@export var portable_size_px : float = 8.0
 
 var grid : PowerGrid
 
@@ -25,21 +24,12 @@ func _draw() -> void:
 		var half : float = px(size_px) / 2.0
 		draw_rect(Rect2(at - Vector2(half, half), Vector2(half, half) * 2.0).grow(px(1.5)), Palette.VOID)
 		draw_rect(Rect2(at - Vector2(half, half), Vector2(half, half) * 2.0), colour)
-	for key : String in grid.portables:
-		var at : Vector2 = map.to_local(grid.portables[key]["at"])
-		var half : float = px(portable_size_px) / 2.0
-		draw_rect(Rect2(at - Vector2(half, half), Vector2(half, half) * 2.0).grow(px(1.5)), Palette.VOID)
-		draw_rect(Rect2(at - Vector2(half, half), Vector2(half, half) * 2.0), Palette.BACKUP)
-		draw_circle(at, half * 0.4, Palette.FLASH)
 
 
 func icon_label(world : Vector2) -> String:
 	var map : FacilityMap = facility()
 	if map == null or grid == null:
 		return ""
-	for key : String in grid.portables:
-		if map.to_local(grid.portables[key]["at"]).distance_to(world) <= px(portable_size_px / 2.0 + 4.0):
-			return "Portable generator: running (%s)" % _region_name(String(grid.portables[key]["region"]))
 	for generator in grid.generators:
 		if not is_instance_valid(generator) or map.to_local(generator.global_position).distance_to(world) > px(size_px / 2.0 + 4.0):
 			continue

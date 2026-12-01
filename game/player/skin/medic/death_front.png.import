@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c3lw5sehxvwtn"
 path.bptc="res://.godot/imported/death_front.png-cd3268a21b9361f280197550a9a48ee0.bptc.ctex"
+path.astc="res://.godot/imported/death_front.png-cd3268a21b9361f280197550a9a48ee0.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://game/player/skin/medic/death_front.png"
-dest_files=["res://.godot/imported/death_front.png-cd3268a21b9361f280197550a9a48ee0.bptc.ctex"]
+dest_files=["res://.godot/imported/death_front.png-cd3268a21b9361f280197550a9a48ee0.bptc.ctex", "res://.godot/imported/death_front.png-cd3268a21b9361f280197550a9a48ee0.astc.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://do81r4tiofpgu"
 path.bptc="res://.godot/imported/death_right.png-213b0d5a90da143d0d6f95b1b6a6766a.bptc.ctex"
+path.astc="res://.godot/imported/death_right.png-213b0d5a90da143d0d6f95b1b6a6766a.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://game/player/skin/ventrat/death_right.png"
-dest_files=["res://.godot/imported/death_right.png-213b0d5a90da143d0d6f95b1b6a6766a.bptc.ctex"]
+dest_files=["res://.godot/imported/death_right.png-213b0d5a90da143d0d6f95b1b6a6766a.bptc.ctex", "res://.godot/imported/death_right.png-213b0d5a90da143d0d6f95b1b6a6766a.astc.ctex"]
 
 [params]
 
