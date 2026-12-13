@@ -48,6 +48,8 @@ static func parse_arguments() -> void:
 		open_mode(modes[mode_parameter])
 	if has_arg_option("--debug-menu") and OS.is_debug_build():
 		main.menu_scene = main.configuration.debug_menu_scene
+	if mode is DedicatedServerMode and DisplayServer.get_name() != "headless": #a server run in a window gets the debug menu, which has its controls
+		main.menu_scene = main.configuration.debug_menu_scene
 
 
 static func has_arg_option(option : String) -> bool:

@@ -36,7 +36,7 @@ func open() -> void:
 	super()
 	
 	matchmaker = Main.main.matchmaker_scene.instantiate() #
-	Main.main.add_child(matchmaker, true)
+	add_node(matchmaker)
 	matchmaker.lobby_launched.connect(_on_lobby_launched)
 	matchmaker.game_refused.connect(_on_game_refused)
 	matchmaker.database.data_changed.connect(_join_pending_lobby)
@@ -44,7 +44,7 @@ func open() -> void:
 	lobby = Main.main.lobby_scene.instantiate()
 	lobby.authority_acknowleged.connect(_on_authority_acknowleged)
 	lobby.accepted_into_lobby.connect(_on_accepted_into_lobby)
-	Main.main.add_child(lobby, true)
+	add_node(lobby)
 	
 	Main.output("Opening client mode") 
 	server_port = Network.port #save default port so we can put it back when we close the mode
@@ -60,8 +60,8 @@ func close() -> void:
 	Network.server_disconnected.disconnect(_on_disconnected_to_server)
 	state = CLIENT_STATE.NOT_CONNECTED
 
-	matchmaker.queue_free()
-	lobby.queue_free()
+	free_node(matchmaker)
+	free_node(lobby)
 	
 	Network.port = server_port #reset Network port to default
 	
@@ -73,6 +73,7 @@ func close() -> void:
 func join_server(ip : String):
 	state = CLIENT_STATE.CONNECTING_TO_SERVER
 	server_ip = ip #save server ip for later
+	_pending_lobby_port = -1 #a lobby asked of another server (or before reconnecting) must not be matched by port on this one
 	matchmaker.active = true #only the server has the lobby list, a lobby doesn't
 	Network.initiate_enet_client(ip)
 
@@ -135,7 +136,8 @@ func join_noray_lobby(game_id : String, member_data : LobbyMember = my_member_da
 	Network.close_peer()
 	_free_noray_manager() #a previous attempt's manager must not answer this attempt's connect
 	noray_manager = NorayManager.new()
-	Main.main.add_child(noray_manager, true)
+	noray_manager.name = "NorayManager" #(named, so add_node can check it kept the name)
+	add_node(noray_manager)
 	if custom_noray_ip != "":
 		noray_manager.custom_noray_server_ip = custom_noray_ip
 	my_member_data = member_data
@@ -147,9 +149,7 @@ func join_noray_lobby(game_id : String, member_data : LobbyMember = my_member_da
 
 
 func _free_noray_manager() -> void:
-	if is_instance_valid(noray_manager):
-		Main.main.remove_child(noray_manager) #leaves the tree now (disconnecting from Noray), not at the end of the frame
-		noray_manager.queue_free()
+	free_node(noray_manager) #leaves the tree now (disconnecting from Noray), not at the end of the frame
 	noray_manager = null
 
 
@@ -180,7 +180,9 @@ func request_membership_in_lobby(member : LobbyMember) -> void:
 		
 		
 func _on_accepted_into_lobby() -> void:
-	pass
+	var me : LobbyMember = lobby.get_member_by_id(Main.main.multiplayer.get_unique_id())
+	if me != null:
+		my_member_data.name = me.name #the lobby may have numbered it ("Player 2") if the name was taken
 	
 	
 func _on_authority_acknowleged(member_has_authority : bool) -> void:

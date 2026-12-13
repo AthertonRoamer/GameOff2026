@@ -1,7 +1,7 @@
 extends Control
 
 ##The online menu: browse and create lobbies on the dedicated server. The old Noray menu (p2p_host_noray_menu) still runs inside it, unchanged:
-##"Noray Menu" puts it over this one, and a button on its first screen comes back.
+##"Peer to Peer Menu" puts it over this one, and a button on its first screen comes back.
 
 const NORAY_MENU : PackedScene = preload("res://multiplayer_template/menu/p2p_host_noray_menu/p2p_host_noray_menu.tscn")
 

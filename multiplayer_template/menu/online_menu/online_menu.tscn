@@ -89,6 +89,7 @@ vertical_alignment = 1
 [node name="NameInput" type="LineEdit" parent="Online/SubMenuHolder/BrowserMenu/VBoxContainer"]
 layout_mode = 2
 text = "Player"
+max_length = 20
 
 [node name="Status" type="Label" parent="Online/SubMenuHolder/BrowserMenu/VBoxContainer"]
 layout_mode = 2
@@ -120,7 +121,7 @@ text = "Create Lobby"
 
 [node name="NorayMenu" type="Button" parent="Online/SubMenuHolder/BrowserMenu/VBoxContainer"]
 layout_mode = 2
-text = "Noray Menu"
+text = "Peer to Peer Menu"
 
 [node name="AdvancedToggleContainer" type="HBoxContainer" parent="Online/SubMenuHolder/BrowserMenu/VBoxContainer"]
 layout_mode = 2
@@ -133,13 +134,21 @@ text = "Advanced"
 visible = false
 layout_mode = 2
 
-[node name="ServerIP" type="LineEdit" parent="Online/SubMenuHolder/BrowserMenu/VBoxContainer/Advanced"]
+[node name="ServerRow" type="HBoxContainer" parent="Online/SubMenuHolder/BrowserMenu/VBoxContainer/Advanced"]
+layout_mode = 2
+
+[node name="ServerIP" type="LineEdit" parent="Online/SubMenuHolder/BrowserMenu/VBoxContainer/Advanced/ServerRow"]
+size_flags_horizontal = 3
 layout_mode = 2
 placeholder_text = "Server address (blank: the usual server)"
 
+[node name="Connect" type="Button" parent="Online/SubMenuHolder/BrowserMenu/VBoxContainer/Advanced/ServerRow"]
+layout_mode = 2
+text = "Connect"
+
 [node name="Label" type="Label" parent="Online/SubMenuHolder/BrowserMenu/VBoxContainer/Advanced"]
 layout_mode = 2
-text = "Takes effect on Retry, or the next time this menu connects"
+text = "Connect switches to this server. Leave it blank for the usual server. It's remembered for next time."
 autowrap_mode = 3
 
 [node name="ServerLobbyMenu" type="Control" parent="Online/SubMenuHolder"]
@@ -230,6 +239,8 @@ text = "Back to Online"
 [connection signal="pressed" from="Online/SubMenuHolder/BrowserMenu/VBoxContainer/CreateRow/Create" to="Online/SubMenuHolder/BrowserMenu" method="_on_create_pressed"]
 [connection signal="pressed" from="Online/SubMenuHolder/BrowserMenu/VBoxContainer/NorayMenu" to="Online/SubMenuHolder/BrowserMenu" method="_on_noray_menu_pressed"]
 [connection signal="toggled" from="Online/SubMenuHolder/BrowserMenu/VBoxContainer/AdvancedToggleContainer/CheckButton" to="Online/SubMenuHolder/BrowserMenu" method="_on_advanced_toggled"]
+[connection signal="text_submitted" from="Online/SubMenuHolder/BrowserMenu/VBoxContainer/Advanced/ServerRow/ServerIP" to="Online/SubMenuHolder/BrowserMenu" method="_on_server_ip_submitted"]
+[connection signal="pressed" from="Online/SubMenuHolder/BrowserMenu/VBoxContainer/Advanced/ServerRow/Connect" to="Online/SubMenuHolder/BrowserMenu" method="_on_connect_pressed"]
 [connection signal="pressed" from="Online/SubMenuHolder/ServerLobbyMenu/VBoxContainer/Start" to="Online/SubMenuHolder/ServerLobbyMenu" method="_on_start_pressed"]
 [connection signal="pressed" from="Online/SubMenuHolder/ServerLobbyMenu/VBoxContainer/Leave" to="Online/SubMenuHolder/ServerLobbyMenu" method="_on_leave_pressed"]
 [connection signal="pressed" from="BackToOnline" to="." method="_on_back_to_online_pressed"]

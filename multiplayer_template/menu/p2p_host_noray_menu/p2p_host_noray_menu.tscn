@@ -81,6 +81,7 @@ vertical_alignment = 1
 [node name="NameInput" type="LineEdit" parent="SubMenuHolder/DefaultMenu/VBoxContainer" unique_id=515653271]
 layout_mode = 2
 text = "Player"
+max_length = 20
 
 [node name="Host" type="Button" parent="SubMenuHolder/DefaultMenu/VBoxContainer" unique_id=1206445595]
 layout_mode = 2

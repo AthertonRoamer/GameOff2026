@@ -6,6 +6,7 @@ signal noray_menu_requested
 
 const LOBBY_BUTTON : PackedScene = preload("res://multiplayer_template/menu/online_menu/server_lobby_display.tscn")
 const STARTING_LOBBY : String = "Starting your lobby..."
+const SETTINGS_PATH : String = "user://online_menu.cfg" #remembers the server address typed under Advanced, so a private server stays chosen between launches
 
 @onready var _name_input : LineEdit = $VBoxContainer/NameInput
 @onready var _status : Label = $VBoxContainer/Status
@@ -14,10 +15,21 @@ const STARTING_LOBBY : String = "Starting your lobby..."
 @onready var _lobby_name_input : LineEdit = $VBoxContainer/CreateRow/LobbyNameInput
 @onready var _create : Button = $VBoxContainer/CreateRow/Create
 @onready var _advanced : Control = $VBoxContainer/Advanced
-@onready var _server_ip_input : LineEdit = $VBoxContainer/Advanced/ServerIP
+@onready var _server_ip_input : LineEdit = $VBoxContainer/Advanced/ServerRow/ServerIP
+@onready var _connect_button : Button = $VBoxContainer/Advanced/ServerRow/Connect
+@onready var _advanced_toggle : CheckButton = $VBoxContainer/AdvancedToggleContainer/CheckButton
 
 var _notice : String = "" #shown instead of the usual status while connected (lobby list updates keep it), until the player does something else
 var _version_problem : String = "" #why the server turned this client away, shown instead of "Couldn't reach the server"
+
+
+func _ready() -> void: #(before the holder opens this menu, so the first connection already uses a saved address)
+	var settings : ConfigFile = ConfigFile.new()
+	if settings.load(SETTINGS_PATH) == OK:
+		var saved_ip : String = settings.get_value("online", "server_ip", "")
+		if saved_ip != "":
+			_server_ip_input.text = saved_ip
+			_advanced_toggle.button_pressed = true #shows the player they are on their own server, not the usual one
 
 
 func opened() -> void:
@@ -84,6 +96,7 @@ func _update_status() -> void:
 			_status.text = "Joining..."
 	_retry.visible = mode.state == ClientMode.CLIENT_STATE.NOT_CONNECTED
 	_create.disabled = mode.state != ClientMode.CLIENT_STATE.CONNECTED_TO_SERVER or _notice == STARTING_LOBBY #one lobby request at a time
+	_connect_button.disabled = mode.state in [ClientMode.CLIENT_STATE.CONNECTING_TO_LOBBY, ClientMode.CLIENT_STATE.CONNECTED_TO_LOBBY]
 
 
 func _update_lobby_list() -> void:
@@ -144,10 +157,38 @@ func _on_accepted_into_lobby() -> void:
 
 
 func _on_retry_pressed() -> void:
+	_connect_to_entered_server()
+
+
+func _on_connect_pressed() -> void:
+	_connect_to_entered_server()
+
+
+func _on_server_ip_submitted(_text : String) -> void:
+	_connect_to_entered_server()
+
+
+##Connects to the address under Advanced (blank: the usual server), leaving the current server if there is one, and remembers the address.
+func _connect_to_entered_server() -> void:
+	var mode : ClientMode = _mode()
+	if mode == null or mode.state in [ClientMode.CLIENT_STATE.CONNECTING_TO_LOBBY, ClientMode.CLIENT_STATE.CONNECTED_TO_LOBBY]:
+		return
+	_save_server_ip()
 	_notice = ""
 	_version_problem = ""
-	_mode().join_server(_server_ip())
+	mode.join_server(_server_ip()) #(closes the current connection first)
 	_update_status()
+
+
+func _save_server_ip() -> void:
+	var settings : ConfigFile = ConfigFile.new()
+	settings.load(SETTINGS_PATH) #(missing the first time, which is fine)
+	var ip : String = _server_ip_input.text.strip_edges()
+	if ip != "":
+		settings.set_value("online", "server_ip", ip)
+	elif settings.has_section_key("online", "server_ip"):
+		settings.erase_section_key("online", "server_ip")
+	settings.save(SETTINGS_PATH)
 
 
 func _on_advanced_toggled(on : bool) -> void:

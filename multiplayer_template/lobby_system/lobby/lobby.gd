@@ -111,6 +111,7 @@ func request_membership(member_dictionary : Dictionary) -> void:
 		new_member.id = multiplayer.get_remote_sender_id()
 		if not has_member_with_id(new_member.id):
 			if is_new_member_acceptable(new_member):
+				new_member.name = get_unique_member_name(new_member.name)
 				register_new_member(new_member)
 			else:
 				Main.output("Rejecting a peer who wanted to become a member")
@@ -119,6 +120,29 @@ func request_membership(member_dictionary : Dictionary) -> void:
 		
 func is_new_member_acceptable(_new_member : LobbyMember) -> bool:
 	return stats.current_member_count < stats.max_members
+
+
+func clean_member_name(requested : String) -> String:
+	var cleaned : String = requested.strip_edges().left(LobbyMember.MAX_NAME_LENGTH).strip_edges()
+	return cleaned if cleaned != "" else LobbyMember.DEFAULT_NAME
+
+
+##The name a joining member gets: the one they asked for, or with the lowest free number added if a member already has it
+##("Player", "Player 2", "Player 3"...). Numbers freed by members who left are used again. Case is ignored when comparing.
+func get_unique_member_name(requested : String) -> String:
+	var base : String = clean_member_name(requested)
+	var taken : Dictionary = {}
+	for member in members:
+		taken[member.name.to_lower()] = true
+	if not taken.has(base.to_lower()):
+		return base
+	var n : int = 2
+	while true:
+		var candidate : String = "%s %d" % [base, n] #the number is added to the whole name, even past the length limit (which is only there to stop pasted paragraphs)
+		if not taken.has(candidate.to_lower()):
+			return candidate
+		n += 1
+	return base #(not reached)
 	
 	
 func register_new_member(new_member : LobbyMember) -> void:
@@ -252,6 +276,13 @@ func get_lobby_manager() -> LobbyManager: #this function should only be called o
 	else:
 		push_error("get_lobby_manager called on a client lobby node which doesn't have a lobby manager")
 		return null
+
+
+func get_member_by_id(id : int) -> LobbyMember: #null if no member has that id
+	for member in members:
+		if member.id == id:
+			return member
+	return null
 
 
 func has_member_with_id(id : int) -> bool:
