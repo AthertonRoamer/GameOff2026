@@ -112,3 +112,8 @@ func _power_text(id : String) -> String:
 ##Its labels name whole areas (see MapLayer.labels_areas).
 func labels_areas() -> bool:
 	return true
+
+
+##Changes only with the game's state: redrawn a few times a second (see MapLayer.animates).
+func animates() -> bool:
+	return false

@@ -70,6 +70,10 @@ var _sight_shape : Polygon2D
 var _view : PackedVector2Array = PackedVector2Array() #the view polygon, in the world (empty: no limit)
 var _apex : Vector2
 var _facing : float = 0.0
+const RETRACE_SECONDS : float = 0.1 #the view and the sight are traced again at least this often while the player stands still
+var _view_age : float = 0.0
+var _sight_age : float = 0.0
+var _sight_from : Vector2 = Vector2.INF
 var _alpha : Dictionary = {} #player -> how seen their body is now, 0 to 1
 var _lights : Dictionary = {} #player -> {"beam": RemoteBeam, "glow": RemoteBeam}
 var _bodies : PackedVector2Array = PackedVector2Array() #where the players are, for the shader's holes
@@ -207,8 +211,16 @@ func _update_view(me : Player, sees_all : bool) -> void:
 	if sees_all or me.input.aim == Vector2.ZERO:
 		_view = PackedVector2Array()
 		return
-	_apex = me.global_position
-	_facing = (me.input.aim - _apex).angle()
+	var apex : Vector2 = me.global_position
+	var facing : float = (me.input.aim - apex).angle()
+	#Traced again only when the player has moved or turned, or a moment has passed (a door may have opened): 120 rays every frame were a big
+	#share of a frame in the web build, and an unchanged view traces the same polygon
+	_view_age += get_process_delta_time()
+	if not _view.is_empty() and apex.distance_squared_to(_apex) < 0.25 and absf(angle_difference(facing, _facing)) < 0.002 and _view_age < RETRACE_SECONDS:
+		return
+	_view_age = 0.0
+	_apex = apex
+	_facing = facing
 	var ring : PackedVector2Array = _fan(_apex, _facing - PI, _facing + PI, view_rays, _reach)
 	_view = ring.slice(1) #(the player stands inside it)
 
@@ -302,11 +314,16 @@ func _update_room_lights(me : Player, sees_all : bool) -> void:
 			if room_lights.is_source_on(source):
 				any_on = true
 				break
-		_sight = PackedVector2Array()
-		if any_on:
+		_sight_age += get_process_delta_time()
+		if not any_on:
+			_sight = PackedVector2Array()
+		elif _sight.is_empty() or me.global_position.distance_squared_to(_sight_from) >= 0.25 or _sight_age >= RETRACE_SECONDS: #(as the view: only when moved, or now and then)
+			_sight_age = 0.0
+			_sight_from = me.global_position
 			var reach : Callable = func(_angle : float) -> float: return sight_range
 			#over furniture: the floor behind a generator is drawn, so a light missing there would look like a shadow, and a ceiling light casts none
 			_sight = SightFan.ring(get_world_2d().direct_space_state, me.global_position, sight_rays, reach, SightFan.CEILING)
+		if any_on:
 			if _sight_mask.size != Vector2i(view_size.ceil()):
 				_sight_mask.size = Vector2i(view_size.ceil())
 			_sight_mask.canvas_transform = to_screen #(the mask is the screen: world -> screen pixels)

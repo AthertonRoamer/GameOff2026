@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Lockdown"
-config/version="0.4"
+config/version="0.5"
 run/main_scene="uid://fa7axvvtup3f"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://game/ui/icon/lockdown_icon.png"
@@ -175,7 +175,7 @@ chat_switch_channel={
 
 time/tickrate=60
 time/sync_to_physics=false
-rollback/history_limit=128
+rollback/history_limit=32
 
 [physics]
 

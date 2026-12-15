@@ -45,3 +45,8 @@ func icon_label(world : Vector2) -> String:
 		if is_instance_valid(panel) and map.to_local(panel.global_position).distance_to(world) <= reach:
 			return ("%s panel" % panel.function.capitalize()) if panel.function != "" else "Console"
 	return ""
+
+
+##Changes only with the game's state: redrawn a few times a second (see MapLayer.animates).
+func animates() -> bool:
+	return false

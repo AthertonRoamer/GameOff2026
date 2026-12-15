@@ -23,6 +23,10 @@ var _number : int = 0
 var _since_beat : float = 0.0
 var _shown : ConnectionMonitor.State = ConnectionMonitor.State.GOOD
 
+const PING_INTERVAL : float = 0.5 #seconds between ping stamps, when the connection has no round-trip statistic of its own (WebRTC)
+var _since_ping : float = 0.0
+var _rtt_ms : float = 0.0 #the timed round trip, smoothed
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -33,9 +37,10 @@ func _ready() -> void:
 
 
 func _process(delta : float) -> void:
-	var enet : ENetMultiplayerPeer = multiplayer.multiplayer_peer as ENetMultiplayerPeer
-	if enet == null or enet.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+	var peer : MultiplayerPeer = multiplayer.multiplayer_peer
+	if peer == null or peer is OfflineMultiplayerPeer or peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
 		monitor.reset() #(not in a lobby, or dropped: the menus say so themselves)
+		_rtt_ms = 0.0
 		_show(ConnectionMonitor.State.GOOD, 0.0)
 		return
 	if multiplayer.is_server():
@@ -46,14 +51,33 @@ func _process(delta : float) -> void:
 			for id : int in multiplayer.get_peers():
 				_heartbeat.rpc_id(id, _number)
 		return
-	var link : ENetPacketPeer = enet.get_peer(1)
-	var ping : float = link.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME) if link != null else 0.0
+	var ping : float = _rtt_ms
+	var enet : ENetMultiplayerPeer = peer as ENetMultiplayerPeer
+	if enet != null:
+		var link : ENetPacketPeer = enet.get_peer(1)
+		ping = link.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME) if link != null else 0.0
+	else: #WebRTC (online play, and the web build) has no round-trip statistic, so the ping is timed here: a stamp to the lobby and back
+		_since_ping += delta
+		if _since_ping >= PING_INTERVAL:
+			_since_ping = 0.0
+			_ping.rpc_id(1, Time.get_ticks_msec())
 	_show(monitor.evaluate(Time.get_ticks_msec() / 1000.0, ping), ping)
 
 
 @rpc("authority", "call_remote", "unreliable")
 func _heartbeat(number : int) -> void:
 	monitor.beat(number, Time.get_ticks_msec() / 1000.0)
+
+
+@rpc("any_peer", "call_remote", "unreliable")
+func _ping(sent_ms : int) -> void: #on the lobby: sends the stamp straight back
+	_pong.rpc_id(multiplayer.get_remote_sender_id(), sent_ms)
+
+
+@rpc("authority", "call_remote", "unreliable")
+func _pong(sent_ms : int) -> void:
+	var rtt : float = Time.get_ticks_msec() - sent_ms
+	_rtt_ms = rtt if _rtt_ms <= 0.0 else lerpf(_rtt_ms, rtt, 0.25) #smoothed, like ENet's own round-trip time
 
 
 ## Fills in the symbol and its two lines (public so a preview can show each state).
