@@ -56,6 +56,11 @@ var _shown_aim : float = 0.0 #the aim at the last frame
 var _flash_left : float = 0.0
 var _time : float = 0.0
 var _laser : Node2D
+#what the last redraw showed, so it redraws only when one of them changes
+var _drawn_aim : float = INF
+var _drawn_flash : bool = false
+var _drawn_spark : bool = false
+var _laser_drawn : bool = false
 
 
 func _ready() -> void:
@@ -97,9 +102,20 @@ func _process(delta : float) -> void:
 	else:
 		_turning_left = maxf(0.0, _turning_left - delta)
 	_shown_aim = aim
-	queue_redraw()
+	#Redrawn only when what it draws has changed (health and settings redraw it from their setters): with every turret redrawing every
+	#frame, turrets were most of a frame's script time in the web build. An idle turret doesn't change at all.
+	var flash : bool = _flash_left > 0.0
+	var spark : bool = is_destroyed() and fmod(_time, 1.3) < 0.08
+	if aim != _drawn_aim or flash or flash != _drawn_flash or spark != _drawn_spark:
+		_drawn_aim = aim
+		_drawn_flash = flash
+		_drawn_spark = spark
+		queue_redraw()
 	if _laser != null:
-		_laser.queue_redraw()
+		var laser_on : bool = shows_laser()
+		if laser_on or _laser_drawn: #(once more after it goes off, to clear it)
+			_laser.queue_redraw()
+		_laser_drawn = laser_on
 
 
 # ------------------------------------------------------------------ the numbers

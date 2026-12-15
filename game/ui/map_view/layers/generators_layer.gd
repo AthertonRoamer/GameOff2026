@@ -42,3 +42,8 @@ func _region_name(region : String) -> String:
 	if region == "":
 		return "no region"
 	return grid.facility.region_name(region) if grid.facility != null else region
+
+
+##Changes only with the game's state: redrawn a few times a second (see MapLayer.animates).
+func animates() -> bool:
+	return false

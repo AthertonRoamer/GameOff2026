@@ -14,6 +14,13 @@ extends Node2D
 var view : FacilityMapView #set by the view
 
 
+##Does it change from frame to frame (blinks, pulses, moving dots)? A live view redraws those layers every time, and the rest only a few times a second
+##(and whenever the view moves): redrawing every layer every frame was most of a frame in the web build. Override to return false in a layer that
+##only changes with the game's state (and redraws itself on hover).
+func animates() -> bool:
+	return true
+
+
 ## How strongly the layer is drawn at a zoom (the view sets it), so the small things make way for the rooms as the map zooms out.
 func zoom_alpha(zoom : float) -> float:
 	if fade_full_zoom <= fade_out_zoom:

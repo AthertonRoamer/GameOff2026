@@ -33,6 +33,8 @@ var _press_at : Vector2 = Vector2.ZERO
 var _right_press_at : Vector2 = Vector2.ZERO
 var _zoom_buttons : HBoxContainer
 var _redraw_in : float = 0.0
+const STEADY_REDRAW_HZ : float = 4.0 #how often a live view redraws its layers that don't animate
+var _steady_redraw_in : float = 0.0
 var _tooltip : PanelContainer
 var _tooltip_label : Label
 
@@ -176,9 +178,15 @@ func _process(delta : float) -> void:
 	if not live:
 		return
 	_redraw_in -= delta
+	_steady_redraw_in -= delta
 	if redraw_hz <= 0.0 or _redraw_in <= 0.0:
 		_redraw_in = 1.0 / redraw_hz if redraw_hz > 0.0 else 0.0
-		redraw_layers()
+		var steady_due : bool = _steady_redraw_in <= 0.0 #(the layers that don't animate: a few times a second, see MapLayer.animates)
+		if steady_due:
+			_steady_redraw_in = 1.0 / STEADY_REDRAW_HZ
+		for layer : MapLayer in layers():
+			if steady_due or layer.animates():
+				layer.queue_redraw()
 
 
 func _notification(what : int) -> void:

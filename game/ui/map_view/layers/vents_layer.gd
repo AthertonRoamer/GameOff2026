@@ -61,3 +61,8 @@ func icon_label(world : Vector2) -> String:
 		if is_instance_valid(vent) and vent.centre().distance_to(world) <= px(size_px / 2.0 + 4.0):
 			return "Vent (you are here)" if vent == from else "Vent"
 	return ""
+
+
+##Changes only with the game's state: redrawn a few times a second (see MapLayer.animates).
+func animates() -> bool:
+	return false

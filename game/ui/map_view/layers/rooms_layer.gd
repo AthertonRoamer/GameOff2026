@@ -32,3 +32,8 @@ func _draw() -> void:
 			continue #(a name that would be cut off is left out)
 		var colour : Color = Palette.BACKUP if highlight_function != "" and room["function"] == highlight_function else Palette.MUTED
 		draw_label(rect.get_center(), String(room["name"]).to_upper(), 10, colour, width_px - 8.0)
+
+
+##Changes only with the game's state: redrawn a few times a second (see MapLayer.animates).
+func animates() -> bool:
+	return false

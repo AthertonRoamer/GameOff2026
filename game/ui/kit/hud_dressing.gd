@@ -11,6 +11,8 @@ extends Control
 var _plate : ShiftStyle = ShiftStyle.make(ShiftStyle.Kind.PLATE)
 var _screen : ShiftStyle = ShiftStyle.make(ShiftStyle.Kind.SCREEN)
 var _time : float = 0.0
+const REDRAWS_PER_SECOND : float = 30.0
+var _since_redraw : float = 0.0
 
 
 func _ready() -> void:
@@ -25,7 +27,11 @@ func _process(delta : float) -> void:
 		(hud.get_node("TargetLabel") as Label).self_modulate.a = 0.0
 		(hud.get_node("ClockLabel") as Label).self_modulate.a = 0.0
 		(hud.get_node("ShiftEndLabel") as Label).self_modulate.a = 0.0
-	queue_redraw()
+	#30 redraws a second keep its beat and sweep smooth and its copied labels current, for far less than every frame (most in the web build)
+	_since_redraw += delta
+	if _since_redraw >= 1.0 / REDRAWS_PER_SECOND:
+		_since_redraw = 0.0
+		queue_redraw()
 
 
 func _draw() -> void:

@@ -28,3 +28,8 @@ func icon_label(world : Vector2) -> String:
 				return "%s power zone: %d of %d pts/s free" % [zone, floori(source.grid.available(id)), roundi(source.grid.capacity(id))]
 			return "%s power zone: %s" % [zone, "powered by any wing" if source.grid != null and source.grid.is_shared(String(facility().regions.keys().filter(func(id : String) -> bool: return facility().regions[id]["name"] == zone)[0])) else "runs on its own generator"]
 	return ""
+
+
+##Changes only with the game's state: redrawn a few times a second (see MapLayer.animates).
+func animates() -> bool:
+	return false
